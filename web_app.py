@@ -38,7 +38,7 @@ TEXT = {
   "sample_placeholder":"Choose a sample profile…","sample_names":["Sample profile 01","Sample profile 02","Sample profile 03"],
   "core":"Personal measurements","lab":"Laboratory measurements","input_step":"01 / INPUT WORKSPACE","results_step":"02 / ANALYSIS DASHBOARD",
   "back":"Back to input","performance":"MODEL PERFORMANCE","empty_results":"Run an analysis from the input screen to see the results here.",
-  "load_error":"The dataset or models could not be loaded. Please try again.","language":"العربية",
+  "load_error":"The dataset or models could not be loaded. Please try again.","language":"العربية","brand_kicker":"BREAST HEALTH • AI RESEARCH",
   "table_model":"Model","table_accuracy":"CV Accuracy","table_f1":"CV F1","table_auc":"CV ROC-AUC"
  },
  "ar": {
@@ -60,7 +60,7 @@ TEXT = {
   "sample_placeholder":"اختر مجموعة تجريبية…","sample_names":["المجموعة التجريبية ١","المجموعة التجريبية ٢","المجموعة التجريبية ٣"],
   "core":"القياسات الأساسية","lab":"القياسات المعملية","input_step":"٠١ / إدخال البيانات","results_step":"٠٢ / لوحة التحليل",
   "back":"العودة إلى الإدخال","performance":"أداء النماذج","empty_results":"ابدأ التحليل من شاشة إدخال البيانات لعرض النتائج هنا.",
-  "load_error":"تعذر تحميل مجموعة البيانات أو تجهيز النماذج. حاول مرة أخرى.","language":"English",
+  "load_error":"تعذر تحميل مجموعة البيانات أو تجهيز النماذج. حاول مرة أخرى.","language":"English","brand_kicker":"صحة الثدي • أبحاث الذكاء الاصطناعي",
   "table_model":"النموذج","table_accuracy":"دقة التحقق","table_f1":"درجة F1","table_auc":"المساحة تحت المنحنى"
  }
 }
@@ -92,7 +92,7 @@ st.markdown("""
 .stButton>button,[data-testid="stFormSubmitButton"] button {border-radius:14px;min-height:2.9rem;padding:.55rem 1rem;font-weight:700;transition:all .18s ease;border:1px solid #d6e5da;}
 .stButton>button:hover,[data-testid="stFormSubmitButton"] button:hover {transform:translateY(-1px);box-shadow:0 7px 16px rgba(24,60,50,.12);}
 [data-testid="stFormSubmitButton"] button[kind="primary"],.stButton>button[kind="primary"] {background:linear-gradient(110deg,#214b3d,#397456);color:white;border:0;}
-div[data-testid="stButton"]:has(button[aria-label="language-switch"]) button {border-radius:999px;min-height:2.45rem;padding:.35rem 1.05rem;background:#fff;color:#244f42;border:1px solid #d6e5da;box-shadow:0 3px 12px rgba(24,60,50,.06);font-size:.9rem;}
+div.st-key-language-switch button {border-radius:999px;min-height:2.45rem;padding:.35rem 1.05rem;background:#fff;color:#244f42;border:1px solid #d6e5da;box-shadow:0 3px 12px rgba(24,60,50,.06);font-size:.9rem;}
 [data-testid="stSelectbox"]>div,[data-testid="stNumberInput"]>div {border-radius:12px;}
 [data-testid="stNumberInput"] input {min-height:2.5rem;}
 div[data-testid="stDataFrame"] {border-radius:15px;overflow:hidden;}
@@ -107,6 +107,7 @@ hr {border-color:var(--line);}
  .stHorizontalBlock>[data-testid="column"]{flex:1 1 100%!important;min-width:100%!important;}
  [data-testid="stMetric"]{min-height:unset;padding:11px 12px;}
  .stButton>button,[data-testid="stFormSubmitButton"] button{width:100%;min-height:2.8rem;}
+ div.st-key-language-switch button{width:auto;min-width:8.5rem;}
 }
 </style>
 <div class="rtl-marker"></div>
@@ -258,7 +259,7 @@ with lang_col:
         st.session_state.lang = "ar" if lang == "en" else "en"
         st.rerun()
 st.markdown(
-    "<div class='hero'><div class='eyebrow' style='color:#c4dfce'>BREAST HEALTH • AI RESEARCH</div><h1>🧬 BreastHealth AI</h1><p>" + t["subtitle"] + "</p></div>",
+    "<div class='hero'><div class='eyebrow' style='color:#c4dfce'>" + t["brand_kicker"] + "</div><h1>🧬 BreastHealth AI</h1><p>" + t["subtitle"] + "</p></div>",
     unsafe_allow_html=True
 )
 
