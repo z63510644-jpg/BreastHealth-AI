@@ -24,7 +24,7 @@ MODEL_PATH = ROOT / "models" / "coimbra_model.joblib"
 TEXT = {
  "en": {
   "subtitle":"Educational machine-learning research • UCI Coimbra dataset",
-  "input":"Patient measurements","results":"Analysis results","about":"About the project",
+  "input":"Patient data","results":"Model results","about":"About the project",
   "heading":"Start Analysis","intro":"Provide measurements to compare models.",
   "age":"Age (years)","height":"Height (cm)","weight":"Weight (kg)","glucose":"Glucose","insulin":"Insulin","homa":"HOMA","leptin":"Leptin","adiponectin":"Adiponectin","resistin":"Resistin","mcp":"MCP.1",
   "run":"Run analysis","clear":"Clear all fields","need":"Please complete every field using a valid positive number.",
@@ -39,14 +39,14 @@ TEXT = {
   "complete":"Analysis complete.","result_heading":"Analysis overview","sample_title":"Sample Data",
   "sample_caption":"Choose a sample profile to fill the fields.",
   "sample_placeholder":"Choose a sample profile…","sample_names":["Sample profile 01","Sample profile 02","Sample profile 03"],
-  "core":"Personal measurements","lab":"Laboratory measurements","input_step":"01 / INPUT WORKSPACE","results_step":"02 / ANALYSIS DASHBOARD",
+  "core":"Personal measurements","lab":"Laboratory measurements","input_step":"PATIENT DATA","results_step":"MODEL RESULTS",
   "back":"Back to input","performance":"MODEL PERFORMANCE","empty_results":"Run an analysis from the input screen to see the results here.",
   "load_error":"The dataset or models could not be loaded. Please try again.","language":"العربية","brand_kicker":"BREAST HEALTH • AI RESEARCH",
   "table_model":"Model","table_accuracy":"CV Accuracy","table_f1":"CV F1","table_auc":"CV ROC-AUC"
  },
  "ar": {
   "subtitle":"مشروع تعليمي للتعلم الآلي • مجموعة بيانات UCI Coimbra",
-  "input":"إدخال البيانات","results":"نتائج التحليل","about":"عن المشروع",
+  "input":"بيانات المريض","results":"نتائج النموذج","about":"عن المشروع",
   "heading":"ابدأ التحليل","intro":"أدخل البيانات المطلوبة لمقارنة النماذج.",
   "age":"العمر (بالسنوات)","height":"الطول (سم)","weight":"الوزن (كجم)","glucose":"الجلوكوز","insulin":"الإنسولين","homa":"مؤشر HOMA","leptin":"اللبتين","adiponectin":"أديبونيكتين","resistin":"ريزيستين","mcp":"MCP.1",
   "run":"ابدأ التحليل","clear":"مسح جميع الحقول","need":"من فضلك أدخل قيمة رقمية موجبة في كل الحقول.",
@@ -61,7 +61,7 @@ TEXT = {
   "complete":"اكتمل التحليل.","result_heading":"ملخص التحليل","sample_title":"البيانات التجريبية",
   "sample_caption":"اختر مجموعة لتعبئة الحقول تلقائيًا.",
   "sample_placeholder":"اختر مجموعة تجريبية…","sample_names":["المجموعة التجريبية ١","المجموعة التجريبية ٢","المجموعة التجريبية ٣"],
-  "core":"القياسات الأساسية","lab":"القياسات المعملية","input_step":"٠١ / إدخال البيانات","results_step":"٠٢ / لوحة التحليل",
+  "core":"القياسات الأساسية","lab":"القياسات المعملية","input_step":"بيانات المريض","results_step":"نتائج النموذج",
   "back":"العودة إلى الإدخال","performance":"أداء النماذج","empty_results":"ابدأ التحليل من شاشة إدخال البيانات لعرض النتائج هنا.",
   "load_error":"تعذر تحميل مجموعة البيانات أو تجهيز النماذج. حاول مرة أخرى.","language":"English","brand_kicker":"صحة الثدي • أبحاث الذكاء الاصطناعي",
   "table_model":"النموذج","table_accuracy":"دقة التحقق","table_f1":"درجة F1","table_auc":"المساحة تحت المنحنى"
@@ -78,53 +78,64 @@ t = TEXT[lang]
 
 st.markdown("""
 <style>
-:root { --forest:#183c32; --mint:#b8d9c5; --ink:#20352e; --line:#dce8df; }
-.stApp {background:linear-gradient(180deg,#f8faf8 0%,#eef4ef 100%);color:var(--ink);}
-.block-container {max-width:1240px;padding:1.35rem clamp(1rem,3vw,2.25rem) 3.2rem;}
-.hero {padding:clamp(1.15rem,2.5vw,1.8rem);border-radius:22px;background:linear-gradient(120deg,#17392f 0%,#315e4c 65%,#527b64 100%);color:#fff;margin:.35rem 0 1.45rem;box-shadow:0 12px 30px rgba(24,60,50,.12);}
-.hero h1 {margin:0 0 .4rem;font-size:clamp(1.65rem,3.8vw,2.5rem);letter-spacing:-.035em;line-height:1.15;}
-.hero p {margin:0;color:#e1eee5;opacity:.96;line-height:1.55;}
-.compact-header {display:flex;align-items:center;gap:.65rem;min-width:0;padding:.12rem 0 .2rem;}
-.compact-icon {display:inline-flex;align-items:center;justify-content:center;flex:0 0 2.45rem;width:2.45rem;height:2.45rem;border-radius:.85rem;background:#e5f0e8;font-size:1.35rem;line-height:1;}
-.compact-brand {font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:800;letter-spacing:-.035em;line-height:1.2;color:var(--forest);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-div.st-key-breasthealth-language-switch button {white-space:normal;line-height:1.25;min-height:2.55rem;}
-
-.eyebrow {color:#638674;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:.2rem 0 .55rem;}
-.section-card {padding:clamp(1rem,2vw,1.45rem);border:1px solid var(--line);border-radius:20px;background:#fff;margin:.8rem 0 1.15rem;box-shadow:0 8px 24px rgba(25,61,47,.045);}
-.result-card {padding:clamp(1rem,2.2vw,1.5rem);border:1px solid #d7e7dc;border-radius:22px;background:linear-gradient(135deg,#f2f8f3,#fff);margin:1rem 0 1.2rem;}
-.probability-value {font-size:clamp(2rem,6vw,3.1rem);line-height:1.15;font-weight:800;color:#347451;margin:.2rem 0 .55rem;}
-.muted-note {font-size:.88rem;color:#64786d;line-height:1.7;}
-[data-testid="stMetric"] {min-height:108px;height:100%;padding:15px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:0 5px 16px rgba(25,61,47,.035);overflow-wrap:anywhere;}
-[data-testid="stMetricLabel"] {line-height:1.4;white-space:normal;}
-[data-testid="stForm"] {border:1px solid var(--line);border-radius:20px;padding:clamp(1rem,2vw,1.45rem);background:#fff;box-shadow:0 8px 24px rgba(25,61,47,.04);}
-.stButton>button,[data-testid="stFormSubmitButton"] button {border-radius:14px;min-height:2.9rem;padding:.55rem 1rem;font-weight:700;transition:all .18s ease;border:1px solid #d6e5da;}
-.stButton>button:hover,[data-testid="stFormSubmitButton"] button:hover {transform:translateY(-1px);box-shadow:0 7px 16px rgba(24,60,50,.12);}
-[data-testid="stFormSubmitButton"] button[kind="primary"],.stButton>button[kind="primary"] {background:linear-gradient(110deg,#214b3d,#397456);color:white;border:0;}
-div.st-key-language-switch button {border-radius:999px;min-height:2.45rem;padding:.35rem 1.05rem;background:#fff;color:#244f42;border:1px solid #d6e5da;box-shadow:0 3px 12px rgba(24,60,50,.06);font-size:.9rem;}
-[data-testid="stSelectbox"]>div,[data-testid="stNumberInput"]>div {border-radius:12px;}
-[data-testid="stSelectbox"] [role="combobox"] {min-height:2.8rem;border-radius:13px;}
-[data-testid="stNumberInput"] input {min-height:2.65rem;}
-[data-testid="stWidgetLabel"] p {font-weight:650;color:#29483c;}
-[data-testid="stForm"] [data-testid="stMarkdown"] strong {color:#214b3d;font-size:1.02rem;}
-div[data-testid="stDataFrame"] {border-radius:15px;overflow:hidden;}
-hr {border-color:var(--line);}
-@media (min-width:761px) and (max-width:1050px) {.block-container{padding-left:1.1rem;padding-right:1.1rem;}[data-testid="stMetric"]{padding:12px;min-height:100px;}}
-@media (max-width:760px) {
- .block-container{padding:.75rem .75rem 2rem;}
- .hero{padding:1.05rem;border-radius:17px;margin-bottom:1rem;}
- .section-card,.result-card{padding:.95rem;border-radius:16px;}
- [data-testid="stForm"]{padding:.85rem;border-radius:16px;}
- .stHorizontalBlock{flex-wrap:wrap;gap:.45rem!important;}
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--bg:#F6F8F7;--surface:#fff;--line:#E3EAE6;--forest:#1F4D3F;--wine:#8E2A4A;--blue:#2B6CB0;--ink:#1D2A25;--muted:#5F6E67;}
+html,body,[class*="css"]{font-family:'Inter','IBM Plex Sans Arabic',sans-serif;}
+.stApp{background:var(--bg);color:var(--ink);}
+.block-container{max-width:1240px;padding:1.25rem clamp(.85rem,3vw,2.2rem) 3rem;}
+#MainMenu,footer{visibility:hidden;}
+[data-testid="stHeader"]{background:transparent;}
+.compact-header{display:flex;align-items:center;gap:.65rem;padding:.2rem 0 .4rem;min-width:0;}
+.compact-icon{display:inline-flex;align-items:center;justify-content:center;width:2.45rem;height:2.45rem;border-radius:13px;background:#E8F0EC;font-size:1.25rem;}
+.compact-brand{font-size:1.35rem;font-weight:800;color:var(--forest);letter-spacing:-.03em;}
+div.st-key-breasthealth-language-switch button{border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--forest);min-height:42px;}
+.hero{padding:1.6rem 1.8rem;border-radius:16px;background:linear-gradient(115deg,#1F4D3F,#326B58);color:#fff;margin:.7rem 0 1.35rem;box-shadow:0 8px 24px rgba(31,77,63,.12);}
+.hero h1{font-size:clamp(1.65rem,3vw,2rem);font-weight:700;line-height:1.25;margin:0 0 .45rem;color:#fff;}
+.hero p{font-size:14px;line-height:1.6;margin:0;color:#E7F0EB;}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--forest);margin:.4rem 0 .55rem;}
+.section-title{font-size:1.1rem;font-weight:700;color:var(--forest);margin:.1rem 0 .2rem;}
+.section-help,.muted-note{font-size:14px;color:var(--muted);line-height:1.6;}
+[data-testid="stVerticalBlockBorderWrapper"]{border-color:var(--line)!important;border-radius:16px!important;background:#fff;box-shadow:0 5px 18px rgba(29,42,37,.035);}
+[data-testid="stWidgetLabel"] p{font-weight:600;color:var(--ink);font-size:14px;}
+[data-testid="stNumberInput"] input{border-radius:10px;min-height:44px;}
+[data-testid="stNumberInput"]>div{border-radius:10px;}
+[data-testid="stMetric"]{height:100%;min-height:106px;padding:15px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 4px 14px rgba(29,42,37,.035);overflow-wrap:anywhere;}
+[data-testid="stMetricLabel"]{color:var(--muted);white-space:normal;line-height:1.4;}
+[data-testid="stMetricValue"]{color:var(--forest);font-weight:700;}
+.stButton>button{border-radius:11px;min-height:44px;font-weight:650;border:1px solid var(--line);transition:transform .16s ease,box-shadow .16s ease;}
+.stButton>button:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(31,77,63,.12);}
+.stButton>button:focus-visible,[data-testid="stNumberInput"] input:focus-visible{outline:3px solid rgba(142,42,74,.28);outline-offset:2px;}[data-testid="stNumberInput"] input[aria-invalid="true"]{border-color:#C65B63;background:#FFF7F7;}
+.stButton>button[kind="primary"]{background:var(--wine);color:#fff;border:1px solid var(--wine);min-height:48px;}
+div[data-testid="stAlert"]{border-radius:12px;}
+div[data-testid="stDataFrame"]{border:1px solid var(--line);border-radius:13px;overflow:hidden;}
+hr{border-color:var(--line);}
+[data-testid="stRadio"]>div{gap:.45rem;border-bottom:1px solid var(--line);padding-bottom:.65rem;}
+[data-testid="stRadio"] label{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.55rem 1rem;font-weight:650;color:var(--muted);}
+[data-testid="stRadio"] label:has(input:checked){background:#EAF1ED;border-color:var(--forest);color:var(--forest);}
+[data-testid="stRadio"] label p{font-size:15px;}
+[data-testid="stRadio"] [role="radiogroup"]{display:flex;gap:.5rem;}
+[data-testid="stRadio"] label{flex:0 1 auto;}
+[data-testid="stRadio"] label:has(input:checked){box-shadow:inset 0 -3px 0 var(--wine);}
+.result-card{padding:1.35rem;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(29,42,37,.04);margin:.5rem 0 1rem;}
+.probability-value{font-size:clamp(2.5rem,6vw,3rem);line-height:1.1;font-weight:800;color:var(--forest);margin:.35rem 0 .6rem;}
+.score-track{height:9px;background:#E7ECE9;border-radius:20px;overflow:hidden;margin:.4rem 0 .85rem;}
+.score-fill{height:100%;background:var(--blue);border-radius:20px;}
+.note-panel{background:#F0F3F1;border-radius:11px;padding:.75rem .9rem;color:var(--muted);font-size:13px;line-height:1.55;margin-top:.7rem;}
+.bmi-live{padding:.7rem .9rem;border-radius:12px;background:#F0F5F2;border:1px solid var(--line);margin:.4rem 0 .3rem;}
+@media (max-width:760px){
+ .block-container{padding:.7rem .7rem 2rem;}
+ .hero{padding:1.15rem;border-radius:14px;margin:.45rem 0 1rem;}
+ .compact-brand{font-size:1.12rem;}
+ .stHorizontalBlock{flex-wrap:wrap;gap:.55rem!important;}
  .stHorizontalBlock>[data-testid="column"]{flex:1 1 100%!important;min-width:100%!important;}
- [data-testid="stMetric"]{min-height:unset;padding:11px 12px;}
- .stButton>button,[data-testid="stFormSubmitButton"] button{width:100%;min-height:2.8rem;}
- .stHorizontalBlock:has(.compact-header){flex-wrap:nowrap!important;align-items:center!important;gap:.45rem!important;}
+ .stHorizontalBlock:has(.compact-header){flex-wrap:nowrap!important;align-items:center!important;}
  .stHorizontalBlock:has(.compact-header)>[data-testid="column"]:first-child{flex:1 1 auto!important;min-width:0!important;}
  .stHorizontalBlock:has(.compact-header)>[data-testid="column"]:last-child{flex:0 0 auto!important;min-width:0!important;width:auto!important;}
- .compact-header{padding:.1rem 0 .2rem;gap:.5rem;}
- .compact-icon{flex-basis:2.2rem;width:2.2rem;height:2.2rem;font-size:1.2rem;}
- .compact-brand{font-size:1.12rem;}
- div.st-key-language-switch button{width:auto;min-width:0;min-height:2.55rem;font-size:.8rem;padding:.3rem .65rem;}
+ [data-testid="stMetric"]{min-height:unset;padding:11px;}
+ [data-testid="stRadio"] [role="radiogroup"]{width:100%;display:flex;}
+ [data-testid="stRadio"] label{flex:1 1 50%;padding:.5rem .35rem;text-align:center;}
+ .stButton>button{width:100%;}
+ .result-card{padding:1rem;}
 }
 </style>
 <div class="rtl-marker"></div>
@@ -155,36 +166,49 @@ def load_model_bundle():
 def render_result(result):
     data = result["data"]
     pred = result["prediction"]
-    with st.container(border=True):
-        st.markdown("### " + (t["patient"] if pred == 2 else t["control"]))
-        st.caption(t["prediction"])
-        st.markdown(
-            "<div class='muted-note'>" + t["disease_probability"] + "</div>"
-            + "<div class='probability-value'>" + f'{result["class2_probability"]:.1f}%' + "</div>",
-            unsafe_allow_html=True
-        )
-        st.progress(max(0.0, min(1.0, result["class2_probability"] / 100.0)))
-        st.caption(t["probability_note"])
+    score = max(0.0, min(100.0, result["class2_probability"]))
+    result_title = t["patient"] if pred == 2 else t["control"]
+    st.markdown(
+        "<div class='result-card'><h3 style='margin:0 0 .45rem;color:#1F4D3F'>" + result_title + "</h3>"
+        + "<div class='muted-note'>" + t["prediction"] + "</div>"
+        + "<div class='probability-value'>" + f'{score:.1f}%' + "</div>"
+        + "<div class='score-track'><div class='score-fill' style='width:" + f'{score:.1f}' + "%'></div></div>"
+        + "<div class='muted-note'>" + t["disease_probability"] + "</div>"
+        + "<div class='note-panel'>" + t["probability_note"] + "</div></div>",
+        unsafe_allow_html=True
+    )
     a, b, c = st.columns(3)
     a.metric(t["confidence"], f'{result["confidence"]:.1f}%')
     b.metric(t["bmi"], f'{result["bmi"]:.1f}')
     c.metric(t["model"], data["name"])
-    st.subheader(t["metrics"])
+    st.markdown("### " + t["metrics"])
     st.caption(t["test_context"].format(test_size=data["test_size"], dataset_size=data["dataset_size"]))
     labels = [("Accuracy","accuracy"),("Precision","precision"),("Recall","recall"),("F1","f1"),("ROC-AUC","auc")]
     cols = st.columns(5)
     for col,(key,label) in zip(cols,labels):
         col.metric(t[label],f'{data["metrics"][key]:.3f}')
-    left,right=st.columns(2)
-    with left:
-        st.markdown("**"+t["confusion_matrix"]+"**")
-        cm=pd.DataFrame(data["confusion_matrix"],index=[t["actual_1"],t["actual_2"]],columns=[t["predicted_1"],t["predicted_2"]])
-        st.dataframe(cm,use_container_width=True)
-    with right:
-        st.markdown("**"+t["roc_curve"]+"**")
-        roc_data=pd.DataFrame({"False Positive Rate":data["roc_fpr"],"True Positive Rate":data["roc_tpr"]})
-        st.line_chart(roc_data,x="False Positive Rate",y="True Positive Rate",height=250,use_container_width=True)
-
+    st.caption(str(data["test_size"]) + " " + ("test rows" if lang == "en" else "سجل اختبار"))
+    with st.expander(t["confusion_matrix"], expanded=True):
+        st.markdown("### " + t["confusion_matrix"])
+        cm_values = data["confusion_matrix"]
+        max_value = max(max(row) for row in cm_values) or 1
+        headers = [t["predicted_1"], t["predicted_2"]]
+        table_html = "<table style='width:100%;border-collapse:separate;border-spacing:6px;text-align:center'><thead><tr><th></th>"
+        table_html += "".join("<th style='padding:10px;color:#5F6E67'>" + str(label) + "</th>" for label in headers)
+        table_html += "</tr></thead><tbody>"
+        for row_index, row in enumerate(cm_values):
+            actual_label = t["actual_1"] if row_index == 0 else t["actual_2"]
+            table_html += "<tr><th style='padding:10px;text-align:start;color:#5F6E67'>" + actual_label + "</th>"
+            for value in row:
+                shade = int(244 - (float(value) / max_value) * 92)
+                table_html += "<td style='padding:16px 10px;border-radius:9px;background:rgb(" + str(max(0,shade-13)) + "," + str(shade) + "," + str(max(0,shade-8)) + ");color:#1F4D3F;font-weight:700'>" + str(value) + "</td>"
+            table_html += "</tr>"
+        table_html += "</tbody></table>"
+        st.markdown(table_html, unsafe_allow_html=True)
+    with st.expander(t["roc_curve"], expanded=True):
+        st.markdown("### " + t["roc_curve"])
+        roc_data = pd.DataFrame({"False Positive Rate":data["roc_fpr"],"True Positive Rate":data["roc_tpr"]})
+        st.line_chart(roc_data, x="False Positive Rate", y="True Positive Rate", height=280, use_container_width=True)
 
 
 # Two-screen flow: the app opens on a clean input screen and moves to results after Run.
@@ -233,45 +257,61 @@ with lang_col:
         st.session_state.lang = "ar" if lang == "en" else "en"
         st.rerun()
 
+tab_options = ["input", "results"]
+dashboard_tab = st.radio(
+    "Dashboard tabs",
+    options=tab_options,
+    index=0 if st.session_state.screen == "input" else 1,
+    format_func=lambda value: t["input"] if value == "input" else t["results"],
+    horizontal=True,
+    label_visibility="collapsed"
+)
+st.session_state.screen = dashboard_tab
+
 if st.session_state.screen == "input":
     st.markdown("<div class='eyebrow'>" + t["input_step"] + "</div>", unsafe_allow_html=True)
-    st.markdown("<div class='hero'><h1>" + t["heading"] + "</h1><p>" + t["intro"] + "</p></div>", unsafe_allow_html=True)
-    st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("**" + t["sample_title"] + "**")
-    st.caption(t["sample_caption"])
-    st.selectbox(
-        "Sample data" if lang == "en" else "البيانات التجريبية",
-        options=list(SAMPLES.keys()),
-        format_func=lambda value: t["sample_names"][list(SAMPLES.keys()).index(value)],
-        index=None,
-        placeholder=t["sample_placeholder"],
-        key="sample_choice",
-        on_change=apply_sample,
-        label_visibility="collapsed"
-    )
-    st.markdown("</div>", unsafe_allow_html=True)
+    st.markdown("<div class='hero'><h1>" + t["heading"] + "</h1><p>" + t["intro"] + " · " + ("Educational research, not a diagnosis" if lang == "en" else "بحث تعليمي وليس تشخيصًا") + "</p></div>", unsafe_allow_html=True)
 
-    with st.form("patient_features", clear_on_submit=False):
-        st.markdown("**" + t["core"] + "**")
+    with st.container(border=True):
+        st.markdown("**" + t["sample_title"] + "**")
+        st.caption(t["sample_caption"])
+        st.selectbox(
+            "Sample data" if lang == "en" else "البيانات التجريبية",
+            options=list(SAMPLES.keys()),
+            format_func=lambda value: t["sample_names"][list(SAMPLES.keys()).index(value)],
+            index=None, placeholder=t["sample_placeholder"],
+            key="sample_choice", on_change=apply_sample
+        )
+
+    with st.container(border=True):
+        st.markdown("### 🧍 " + ("Basic" if lang == "en" else "البيانات الأساسية"))
         age_col, height_col = st.columns(2)
-        age = age_col.number_input(t["age"], min_value=1.0, max_value=110.0, value=None, step=1.0, key="age", placeholder="—")
-        height = height_col.number_input(t["height"], min_value=80.0, max_value=230.0, value=None, step=1.0, key="height", placeholder="—")
-        weight = st.number_input(t["weight"], min_value=10.0, max_value=300.0, value=None, step=1.0, key="weight", placeholder="—")
-        st.markdown("<div style='height:.35rem'></div>", unsafe_allow_html=True)
-        st.markdown("**" + t["lab"] + "**")
+        age = age_col.number_input(t["age"], min_value=1.0, max_value=110.0, value=None, step=1.0, key="age", placeholder="—", help="Years" if lang == "en" else "سنة")
+        height = height_col.number_input(t["height"], min_value=80.0, max_value=230.0, value=None, step=1.0, key="height", placeholder="—", help="cm" if lang == "en" else "سم")
+        weight_col, bmi_col = st.columns(2)
+        weight = weight_col.number_input(t["weight"], min_value=10.0, max_value=300.0, value=None, step=1.0, key="weight", placeholder="—", help="kg" if lang == "en" else "كجم")
+        bmi_live = weight / ((height / 100) ** 2) if height and weight else None
+        with bmi_col:
+            st.markdown("<div class='bmi-live'><div class='muted-note'>" + t["bmi"] + "</div><strong style='font-size:1.45rem;color:#1F4D3F'>" + (f"{bmi_live:.1f}" if bmi_live is not None else "—") + "</strong></div>", unsafe_allow_html=True)
+
+    with st.container(border=True):
+        st.markdown("### 🩸 " + ("Blood markers" if lang == "en" else "مؤشرات الدم"))
         st.caption(t["bounds_note"])
         lab_a, lab_b = st.columns(2)
-        glucose = lab_a.number_input(t["glucose"], min_value=32.0, max_value=230.0, value=None, key="glucose", placeholder="—")
-        insulin = lab_b.number_input(t["insulin"], min_value=0.5, max_value=70.0, value=None, key="insulin", placeholder="—")
-        lab_c, lab_d = st.columns(2)
-        homa = lab_c.number_input(t["homa"], min_value=0.1, max_value=30.0, value=None, key="homa", placeholder="—")
-        leptin = lab_d.number_input(t["leptin"], min_value=0.5, max_value=110.0, value=None, key="leptin", placeholder="—")
-        lab_e, lab_f = st.columns(2)
-        adiponectin = lab_e.number_input(t["adiponectin"], min_value=0.2, max_value=46.0, value=None, key="adiponectin", placeholder="—")
-        resistin = lab_f.number_input(t["resistin"], min_value=0.5, max_value=100.0, value=None, key="resistin", placeholder="—")
-        mcp = st.number_input(t["mcp"], min_value=10.0, max_value=2050.0, value=None, key="mcp", placeholder="—")
-        submitted = st.form_submit_button(t["run"], type="primary", use_container_width=True)
+        glucose = lab_a.number_input(t["glucose"], min_value=32.0, max_value=230.0, value=None, key="glucose", placeholder="—", help=("mg/dL · dataset bounds 32–230; not a medical range" if lang == "en" else "ملجم/ديسيلتر · حدود البيانات 32–230 وليست نطاقًا طبيًا"))
+        insulin = lab_b.number_input(t["insulin"], min_value=0.5, max_value=70.0, value=None, key="insulin", placeholder="—", help=("μU/mL · dataset bounds 0.5–70; not a medical range" if lang == "en" else "ميكرووحدة/مل · حدود البيانات 0.5–70 وليست نطاقًا طبيًا"))
+        homa = st.number_input(t["homa"], min_value=0.1, max_value=30.0, value=None, key="homa", placeholder="—", help=("HOMA · dataset bounds 0.1–30; not a medical range" if lang == "en" else "مؤشر HOMA · حدود البيانات 0.1–30 وليست نطاقًا طبيًا"))
 
+    with st.container(border=True):
+        st.markdown("### 🧪 " + ("Hormones" if lang == "en" else "الهرمونات"))
+        hormone_a, hormone_b = st.columns(2)
+        leptin = hormone_a.number_input(t["leptin"], min_value=0.5, max_value=110.0, value=None, key="leptin", placeholder="—", help=("ng/mL · dataset bounds 0.5–110; not a medical range" if lang == "en" else "نانوغرام/مل · حدود البيانات 0.5–110 وليست نطاقًا طبيًا"))
+        adiponectin = hormone_b.number_input(t["adiponectin"], min_value=0.2, max_value=46.0, value=None, key="adiponectin", placeholder="—", help=("μg/mL · dataset bounds 0.2–46; not a medical range" if lang == "en" else "ميكروغرام/مل · حدود البيانات 0.2–46 وليست نطاقًا طبيًا"))
+        hormone_c, hormone_d = st.columns(2)
+        resistin = hormone_c.number_input(t["resistin"], min_value=0.5, max_value=100.0, value=None, key="resistin", placeholder="—", help=("ng/mL · dataset bounds 0.5–100; not a medical range" if lang == "en" else "نانوغرام/مل · حدود البيانات 0.5–100 وليست نطاقًا طبيًا"))
+        mcp = hormone_d.number_input(t["mcp"], min_value=10.0, max_value=2050.0, value=None, key="mcp", placeholder="—", help=("pg/mL · dataset bounds 10–2050; not a medical range" if lang == "en" else "بيكوغرام/مل · حدود البيانات 10–2050 وليست نطاقًا طبيًا"))
+
+    submitted = st.button(t["run"], type="primary", use_container_width=True, key="run-analysis")
     reset_col, hint_col = st.columns([1, 3])
     with reset_col:
         st.button(t["clear"], on_click=reset_inputs, use_container_width=True)
@@ -312,30 +352,22 @@ if st.session_state.screen == "input":
     st.info(t["notice"])
 
 else:
-    back_col, title_col = st.columns([1, 4])
-    with back_col:
-        if st.button("← " + t["back"], use_container_width=True):
-            st.session_state.screen = "input"
-            st.rerun()
-    with title_col:
-        st.markdown("<div class='eyebrow'>" + t["results_step"] + "</div>", unsafe_allow_html=True)
-        st.subheader(t["result_heading"])
-
+    if st.button("← " + t["back"], key="back-to-input"):
+        st.session_state.screen = "input"
+        st.rerun()
     result = st.session_state.analysis
     if result is None:
         st.info(t["empty_results"])
     else:
         render_result(result)
-        st.markdown("<div class='eyebrow'>" + t["performance"] + "</div>", unsafe_allow_html=True)
-        st.subheader(t["comparison"])
-        st.dataframe(
-            result["data"]["comparison"].rename(columns={
-                "Model": t["table_model"], "CV Accuracy": t["table_accuracy"],
-                "CV F1": t["table_f1"], "CV ROC-AUC": t["table_auc"]
-            }).style.format({
-                t["table_accuracy"]: "{:.3f}", t["table_f1"]: "{:.3f}", t["table_auc"]: "{:.3f}"
-            }),
-            use_container_width=True,
-            hide_index=True
-        )
+        with st.expander(t["comparison"], expanded=False):
+            st.dataframe(
+                result["data"]["comparison"].rename(columns={
+                    "Model": t["table_model"], "CV Accuracy": t["table_accuracy"],
+                    "CV F1": t["table_f1"], "CV ROC-AUC": t["table_auc"]
+                }).style.format({
+                    t["table_accuracy"]: "{:.3f}", t["table_f1"]: "{:.3f}", t["table_auc"]: "{:.3f}"
+                }).set_properties(**{"border-bottom":"1px solid #E3EAE6"}),
+                use_container_width=True, hide_index=True
+            )
         st.warning(t["notice"])
