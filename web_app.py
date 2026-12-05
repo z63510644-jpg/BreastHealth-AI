@@ -19,54 +19,50 @@ FEATURES = ["Age", "BMI", "Glucose", "Insulin", "HOMA", "Leptin", "Adiponectin",
 SEED = 42
 
 TEXT = {
-    "en": {
-        "subtitle": "Educational machine-learning research • UCI Coimbra dataset",
-        "input": "Patient data", "results": "Model results", "about": "About",
-        "heading": "Explore the model with sample measurements",
-        "intro": "Enter the dataset features below. Height and weight are used to calculate BMI.",
-        "age": "Age (years)", "height": "Height (cm)", "weight": "Weight (kg)",
-        "glucose": "Glucose", "insulin": "Insulin", "homa": "HOMA", "leptin": "Leptin",
-        "adiponectin": "Adiponectin", "resistin": "Resistin", "mcp": "MCP.1",
-        "run": "Run educational analysis", "clear": "Reset values",
-        "need": "Complete all fields with valid positive numbers.",
-        "loading": "Preparing and evaluating models… the first run may take a little longer.",
-        "prediction": "Dataset-class prediction", "confidence": "Model confidence for predicted class",
-        "disease_probability": "Model output for class 2",
-        "control": "Control class (dataset label 1)", "patient": "Patient class (dataset label 2)",
-        "metrics": "Held-out test metrics", "comparison": "Cross-validation comparison",
-        "model": "Selected model", "bmi": "Calculated BMI", "accuracy": "Accuracy",
-        "precision": "Precision", "recall": "Recall", "f1": "F1 score", "auc": "ROC-AUC",
-        "probability_note": "This percentage is the model output on a small dataset (116 records) and is not calibrated. It is not a real medical probability. This project is educational, not a diagnostic tool.",
-        "notice": "Important: this is a classroom demonstration, not a medical device. The Coimbra dataset is small and does not validate screening, diagnosis, or an individual's chance of disease. Do not use this output for healthcare decisions.",
-        "about_text": "This project compares six classical machine-learning pipelines on the UCI Breast Cancer Coimbra dataset (116 records). Model selection uses stratified cross-validation on the training split; the held-out test split is used only for final evaluation.",
-        "dataset": "Dataset", "features": "Predictor features", "sample": "Use illustrative sample values",
-        "sample_note": "These values are placeholders for testing the interface, not recommended clinical ranges.",
-        "complete": "Educational analysis completed.", "result_heading": "Your analysis result"
-    },
-    "ar": {
-        "subtitle": "مشروع تعليمي للتعلم الآلي • مجموعة بيانات UCI Coimbra",
-        "input": "بيانات الإدخال", "results": "نتائج النماذج", "about": "عن المشروع",
-        "heading": "جرّب النموذج باستخدام قيم توضيحية",
-        "intro": "أدخل خصائص مجموعة البيانات. يتم حساب مؤشر كتلة الجسم من الطول والوزن.",
-        "age": "العمر (سنة)", "height": "الطول (سم)", "weight": "الوزن (كجم)",
-        "glucose": "الجلوكوز", "insulin": "الإنسولين", "homa": "HOMA", "leptin": "Leptin",
-        "adiponectin": "Adiponectin", "resistin": "Resistin", "mcp": "MCP.1",
-        "run": "تشغيل التحليل التعليمي", "clear": "إعادة ضبط القيم",
-        "need": "أكمل جميع الحقول بأرقام موجبة وصحيحة.",
-        "loading": "جارٍ تجهيز النماذج وتقييمها… قد يستغرق التشغيل الأول وقتاً أطول.",
-        "prediction": "تصنيف النموذج وفق بيانات المجموعة", "confidence": "ثقة النموذج في التصنيف",
-        "disease_probability": "ناتج النموذج للفئة 2",
-        "control": "فئة الضبط (تصنيف البيانات 1)", "patient": "فئة الحالات (تصنيف البيانات 2)",
-        "metrics": "مقاييس الاختبار المنفصل", "comparison": "مقارنة التحقق المتقاطع",
-        "model": "النموذج المختار", "bmi": "مؤشر كتلة الجسم المحسوب", "accuracy": "الدقة",
-        "precision": "Precision", "recall": "Recall", "f1": "F1", "auc": "ROC-AUC",
-        "probability_note": "النسبة دي ناتج الموديل على داتا صغيرة (116 سجل) وغير معايرة، مش احتمال طبي حقيقي، والمشروع تعليمي مش تشخيص.",
-        "notice": "تنبيه مهم: هذا نموذج تعليمي وليس أداة طبية. مجموعة Coimbra صغيرة ولا تثبت صلاحية الفحص أو التشخيص أو تقدير احتمالية المرض لشخص بعينه. لا تستخدم النتيجة لاتخاذ قرارات صحية.",
-        "about_text": "يقارن المشروع ستة نماذج تعلم آلي تقليدية على مجموعة بيانات UCI Breast Cancer Coimbra (116 سجلًا). اختيار النموذج يتم بالتحقق المتقاطع على بيانات التدريب فقط، ثم يُستخدم جزء الاختبار المنفصل للتقييم النهائي.",
-        "dataset": "مجموعة البيانات", "features": "الخصائص المستخدمة", "sample": "إدخال قيم تجريبية",
-        "sample_note": "هذه قيم افتراضية لاختبار الواجهة وليست نطاقات طبية موصى بها.",
-        "complete": "اكتمل التحليل التعليمي.", "result_heading": "نتيجة التحليل"
-    }
+ "en": {
+  "subtitle":"Educational machine-learning research • UCI Coimbra dataset",
+  "input":"Patient measurements","results":"Analysis results","about":"About the project",
+  "heading":"Explore the model with sample measurements","intro":"Enter the dataset features below. Height and weight are used to calculate BMI.",
+  "age":"Age (years)","height":"Height (cm)","weight":"Weight (kg)","glucose":"Glucose","insulin":"Insulin","homa":"HOMA","leptin":"Leptin","adiponectin":"Adiponectin","resistin":"Resistin","mcp":"MCP.1",
+  "run":"Run analysis","clear":"Clear all fields","need":"Please complete every field using a valid positive number.",
+  "loading":"Preparing the dataset and evaluating the models… the first run may take a little longer.",
+  "prediction":"Model classification","confidence":"Confidence in predicted class","disease_probability":"Model output for dataset class 2",
+  "control":"Control group (dataset label 1)","patient":"Case group (dataset label 2)","metrics":"Held-out test performance","comparison":"Cross-validation model comparison",
+  "model":"Selected model","bmi":"Calculated BMI","accuracy":"Accuracy","precision":"Precision","recall":"Recall","f1":"F1 score","auc":"ROC-AUC",
+  "probability_note":"This percentage is an uncalibrated model output from a small dataset (116 records), not a real medical probability or an individual diagnosis.",
+  "notice":"Educational project only — not a medical device. The small Coimbra dataset does not validate screening, diagnosis, or an individual's disease risk. Never use this result to make healthcare decisions.",
+  "about_text":"This project compares six classical machine-learning pipelines on the UCI Breast Cancer Coimbra dataset (116 records). Model selection uses stratified cross-validation on the training split; the held-out test split is reserved for final evaluation.",
+  "dataset":"Dataset","features":"Input features","sample_note":"Sample values are illustrative interface examples, not real patient records or recommended clinical ranges.",
+  "complete":"Analysis complete.","result_heading":"Analysis overview","sample_title":"Try an example dataset",
+  "sample_caption":"Choose one of three different illustrative profiles. Selecting one fills the fields below; you can still edit every value.",
+  "sample_placeholder":"Choose a sample profile…","sample_names":["Sample profile 01","Sample profile 02","Sample profile 03"],
+  "core":"Personal measurements","lab":"Laboratory measurements","input_step":"01 / INPUT WORKSPACE","results_step":"02 / ANALYSIS DASHBOARD",
+  "back":"Back to input","performance":"MODEL PERFORMANCE","empty_results":"Run an analysis from the input screen to see the results here.",
+  "load_error":"The dataset or models could not be loaded. Please try again.","language":"العربية",
+  "table_model":"Model","table_accuracy":"CV Accuracy","table_f1":"CV F1","table_auc":"CV ROC-AUC"
+ },
+ "ar": {
+  "subtitle":"مشروع تعليمي للتعلم الآلي • مجموعة بيانات UCI Coimbra",
+  "input":"إدخال البيانات","results":"نتائج التحليل","about":"عن المشروع",
+  "heading":"استكشف النموذج باستخدام بيانات تجريبية","intro":"أدخل الخصائص المطلوبة. سيتم حساب مؤشر كتلة الجسم تلقائيًا من الطول والوزن.",
+  "age":"العمر (بالسنوات)","height":"الطول (سم)","weight":"الوزن (كجم)","glucose":"الجلوكوز","insulin":"الإنسولين","homa":"مؤشر HOMA","leptin":"اللبتين","adiponectin":"أديبونيكتين","resistin":"ريزيستين","mcp":"MCP.1",
+  "run":"ابدأ التحليل","clear":"مسح جميع الحقول","need":"من فضلك أدخل قيمة رقمية موجبة في كل الحقول.",
+  "loading":"جارٍ تجهيز البيانات وتقييم النماذج… قد يستغرق التشغيل الأول وقتًا أطول.",
+  "prediction":"تصنيف النموذج","confidence":"ثقة النموذج في التصنيف","disease_probability":"ناتج النموذج للفئة الثانية في مجموعة البيانات",
+  "control":"مجموعة الضبط (التصنيف رقم 1)","patient":"مجموعة الحالات (التصنيف رقم 2)","metrics":"أداء النموذج على بيانات الاختبار","comparison":"مقارنة النماذج بالتحقق المتقاطع",
+  "model":"النموذج المختار","bmi":"مؤشر كتلة الجسم المحسوب","accuracy":"الدقة","precision":"الإحكام","recall":"الاستدعاء","f1":"درجة F1","auc":"المساحة تحت المنحنى",
+  "probability_note":"هذه النسبة ناتج غير مُعاير لنموذج دُرّب على مجموعة صغيرة (116 سجلًا)، وليست احتمالًا طبيًا حقيقيًا أو تشخيصًا فرديًا.",
+  "notice":"هذا مشروع تعليمي فقط وليس جهازًا طبيًا. مجموعة Coimbra صغيرة ولا تثبت صلاحية الفحص أو التشخيص أو تقدير خطر المرض لشخص بعينه. لا تستخدم النتيجة لاتخاذ قرارات صحية.",
+  "about_text":"يقارن المشروع ستة نماذج تقليدية للتعلم الآلي باستخدام مجموعة بيانات UCI Breast Cancer Coimbra التي تضم 116 سجلًا. يتم اختيار النموذج بالتحقق المتقاطع الطبقي على بيانات التدريب، ثم تُستخدم بيانات الاختبار المنفصلة للتقييم النهائي فقط.",
+  "dataset":"مجموعة البيانات","features":"الخصائص المدخلة","sample_note":"القيم التجريبية أمثلة لتجربة الواجهة فقط، وليست سجلات مرضى حقيقية أو نطاقات طبية موصى بها.",
+  "complete":"اكتمل التحليل.","result_heading":"ملخص التحليل","sample_title":"جرّب مجموعة بيانات تجريبية",
+  "sample_caption":"اختر واحدة من ثلاث مجموعات توضيحية مختلفة. سيتم ملء الحقول تلقائيًا ويمكنك تعديل أي قيمة بعدها.",
+  "sample_placeholder":"اختر مجموعة تجريبية…","sample_names":["المجموعة التجريبية ١","المجموعة التجريبية ٢","المجموعة التجريبية ٣"],
+  "core":"القياسات الأساسية","lab":"القياسات المعملية","input_step":"٠١ / إدخال البيانات","results_step":"٠٢ / لوحة التحليل",
+  "back":"العودة إلى الإدخال","performance":"أداء النماذج","empty_results":"ابدأ التحليل من شاشة إدخال البيانات لعرض النتائج هنا.",
+  "load_error":"تعذر تحميل مجموعة البيانات أو تجهيز النماذج. حاول مرة أخرى.","language":"English",
+  "table_model":"النموذج","table_accuracy":"دقة التحقق","table_f1":"درجة F1","table_auc":"المساحة تحت المنحنى"
+ }
 }
 
 if "lang" not in st.session_state:
@@ -79,30 +75,38 @@ t = TEXT[lang]
 
 st.markdown("""
 <style>
-:root { --forest:#183c32; --forest2:#244f42; --mint:#b8d9c5; --cream:#f5f8f5; --ink:#20352e; }
-.stApp { background:linear-gradient(180deg,#f7faf7 0%,#eef4ef 100%); color:var(--ink); }
-.block-container {max-width:1220px; padding:1.4rem clamp(.8rem,3vw,2rem) 3rem;}
-.hero {padding:1.35rem 1.6rem; border-radius:22px; background:linear-gradient(120deg,#17392f 0%,#315e4c 65%,#527b64 100%); color:#fff; margin-bottom:1.2rem; box-shadow:0 12px 30px rgba(24,60,50,.13);}
-.hero h1 {margin:0 0 .35rem 0; font-size:clamp(1.7rem,4vw,2.45rem); letter-spacing:-.035em;}
-.hero p {margin:0; color:#e1eee5; opacity:.95;}
-.eyebrow {color:#638674; font-size:.76rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase;}
-.section-card {padding:1.2rem 1.3rem; border:1px solid #dce8df; border-radius:20px; background:#fff; margin:.65rem 0 1rem; box-shadow:0 8px 24px rgba(25,61,47,.045);}
-.result-card {padding:1.35rem; border:1px solid #d7e7dc; border-radius:22px; background:linear-gradient(135deg,#f2f8f3,#fff); margin:.9rem 0 1rem;}
-.probability-value {font-size:clamp(2rem,6vw,3.1rem); line-height:1.15; font-weight:800; color:#347451; margin:.15rem 0 .45rem;}
-.muted-note {font-size:.88rem; color:#64786d; line-height:1.65;}
-[data-testid="stMetric"] {height:100%; padding:15px 16px; border-radius:16px; border:1px solid #dce8df; background:#fff; box-shadow:0 5px 16px rgba(25,61,47,.035);}
-[data-testid="stForm"] {border:1px solid #dce8df; border-radius:20px; padding:1.15rem; background:#fff; box-shadow:0 8px 24px rgba(25,61,47,.04);}
-.stButton>button, [data-testid="stFormSubmitButton"] button {border-radius:13px; min-height:2.9rem; font-weight:700; transition:all .18s ease; border:1px solid #d6e5da;}
-.stButton>button:hover, [data-testid="stFormSubmitButton"] button:hover {transform:translateY(-1px); box-shadow:0 7px 16px rgba(24,60,50,.12);}
-[data-testid="stFormSubmitButton"] button[kind="primary"], .stButton>button[kind="primary"] {background:linear-gradient(110deg,#214b3d,#397456); color:white; border:0;}
-div[data-testid="stDataFrame"] {border-radius:15px; overflow:hidden;}
-[data-testid="stSelectbox"] > div, [data-testid="stNumberInput"] > div {border-radius:12px;}
-hr {border-color:#dce8df;}
-@media (max-width:640px) {
- .block-container {padding-top:.8rem; padding-left:.7rem; padding-right:.7rem;}
- .hero {padding:1.05rem; border-radius:17px;}
- .section-card,.result-card {padding:.9rem; border-radius:16px;}
- [data-testid="stMetric"] {padding:10px;}
+:root { --forest:#183c32; --mint:#b8d9c5; --ink:#20352e; --line:#dce8df; }
+.stApp {background:linear-gradient(180deg,#f8faf8 0%,#eef4ef 100%);color:var(--ink);}
+.block-container {max-width:1240px;padding:1.35rem clamp(1rem,3vw,2.25rem) 3.2rem;}
+.hero {padding:clamp(1.15rem,2.5vw,1.8rem);border-radius:22px;background:linear-gradient(120deg,#17392f 0%,#315e4c 65%,#527b64 100%);color:#fff;margin:.35rem 0 1.45rem;box-shadow:0 12px 30px rgba(24,60,50,.12);}
+.hero h1 {margin:0 0 .4rem;font-size:clamp(1.65rem,3.8vw,2.5rem);letter-spacing:-.035em;line-height:1.15;}
+.hero p {margin:0;color:#e1eee5;opacity:.96;line-height:1.55;}
+.eyebrow {color:#638674;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:.2rem 0 .55rem;}
+.section-card {padding:clamp(1rem,2vw,1.45rem);border:1px solid var(--line);border-radius:20px;background:#fff;margin:.8rem 0 1.15rem;box-shadow:0 8px 24px rgba(25,61,47,.045);}
+.result-card {padding:clamp(1rem,2.2vw,1.5rem);border:1px solid #d7e7dc;border-radius:22px;background:linear-gradient(135deg,#f2f8f3,#fff);margin:1rem 0 1.2rem;}
+.probability-value {font-size:clamp(2rem,6vw,3.1rem);line-height:1.15;font-weight:800;color:#347451;margin:.2rem 0 .55rem;}
+.muted-note {font-size:.88rem;color:#64786d;line-height:1.7;}
+[data-testid="stMetric"] {min-height:108px;height:100%;padding:15px 16px;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:0 5px 16px rgba(25,61,47,.035);overflow-wrap:anywhere;}
+[data-testid="stMetricLabel"] {line-height:1.4;white-space:normal;}
+[data-testid="stForm"] {border:1px solid var(--line);border-radius:20px;padding:clamp(1rem,2vw,1.45rem);background:#fff;box-shadow:0 8px 24px rgba(25,61,47,.04);}
+.stButton>button,[data-testid="stFormSubmitButton"] button {border-radius:14px;min-height:2.9rem;padding:.55rem 1rem;font-weight:700;transition:all .18s ease;border:1px solid #d6e5da;}
+.stButton>button:hover,[data-testid="stFormSubmitButton"] button:hover {transform:translateY(-1px);box-shadow:0 7px 16px rgba(24,60,50,.12);}
+[data-testid="stFormSubmitButton"] button[kind="primary"],.stButton>button[kind="primary"] {background:linear-gradient(110deg,#214b3d,#397456);color:white;border:0;}
+div[data-testid="stButton"]:has(button[aria-label="language-switch"]) button {border-radius:999px;min-height:2.45rem;padding:.35rem 1.05rem;background:#fff;color:#244f42;border:1px solid #d6e5da;box-shadow:0 3px 12px rgba(24,60,50,.06);font-size:.9rem;}
+[data-testid="stSelectbox"]>div,[data-testid="stNumberInput"]>div {border-radius:12px;}
+[data-testid="stNumberInput"] input {min-height:2.5rem;}
+div[data-testid="stDataFrame"] {border-radius:15px;overflow:hidden;}
+hr {border-color:var(--line);}
+@media (min-width:761px) and (max-width:1050px) {.block-container{padding-left:1.1rem;padding-right:1.1rem;}[data-testid="stMetric"]{padding:12px;min-height:100px;}}
+@media (max-width:760px) {
+ .block-container{padding:.75rem .75rem 2rem;}
+ .hero{padding:1.05rem;border-radius:17px;margin-bottom:1rem;}
+ .section-card,.result-card{padding:.95rem;border-radius:16px;}
+ [data-testid="stForm"]{padding:.85rem;border-radius:16px;}
+ .stHorizontalBlock{flex-wrap:wrap;gap:.45rem!important;}
+ .stHorizontalBlock>[data-testid="column"]{flex:1 1 100%!important;min-width:100%!important;}
+ [data-testid="stMetric"]{min-height:unset;padding:11px 12px;}
+ .stButton>button,[data-testid="stFormSubmitButton"] button{width:100%;min-height:2.8rem;}
 }
 </style>
 <div class="rtl-marker"></div>
@@ -247,30 +251,30 @@ for key in FIELD_KEYS:
     if key not in st.session_state:
         st.session_state[key] = None
 
-# Header and language control remain available on both screens.
-top1, top2 = st.columns([5, 1])
-with top1:
-    st.markdown(
-        "<div class='hero'><div class='eyebrow' style='color:#c4dfce'>BREAST HEALTH • AI RESEARCH</div><h1>🧬 BreastHealth AI</h1><p>" + t["subtitle"] + "</p></div>",
-        unsafe_allow_html=True
-    )
-with top2:
-    if st.button("العربية" if lang == "en" else "English", use_container_width=True):
+# Header: a dedicated language pill above a full-width brand banner.
+lang_col, spacer_col = st.columns([1, 5])
+with lang_col:
+    if st.button("🌐  " + t["language"], key="language-switch", use_container_width=True):
         st.session_state.lang = "ar" if lang == "en" else "en"
         st.rerun()
+st.markdown(
+    "<div class='hero'><div class='eyebrow' style='color:#c4dfce'>BREAST HEALTH • AI RESEARCH</div><h1>🧬 BreastHealth AI</h1><p>" + t["subtitle"] + "</p></div>",
+    unsafe_allow_html=True
+)
 
 if st.session_state.screen == "input":
-    st.markdown("<div class='eyebrow'>01 / INPUT WORKSPACE</div>", unsafe_allow_html=True)
+    st.markdown("<div class='eyebrow'>" + t["input_step"] + "</div>", unsafe_allow_html=True)
     st.subheader(t["heading"])
     st.write(t["intro"])
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
-    st.markdown("**" + ("Choose an illustrative sample" if lang == "en" else "اختار مجموعة بيانات تجريبية") + "**")
-    st.caption("Examples are for interface testing only — not real patient records or clinical guidance." if lang == "en" else "الأمثلة لاختبار الواجهة فقط، وليست سجلات مرضى حقيقية أو إرشادات طبية.")
+    st.markdown("**" + t["sample_title"] + "**")
+    st.caption(t["sample_caption"])
     st.selectbox(
         "Sample data" if lang == "en" else "البيانات التجريبية",
         options=list(SAMPLES.keys()),
+        format_func=lambda value: t["sample_names"][list(SAMPLES.keys()).index(value)],
         index=None,
-        placeholder="Select a sample set…" if lang == "en" else "اختار مجموعة بيانات…",
+        placeholder=t["sample_placeholder"],
         key="sample_choice",
         on_change=apply_sample,
         label_visibility="collapsed"
@@ -278,12 +282,12 @@ if st.session_state.screen == "input":
     st.markdown("</div>", unsafe_allow_html=True)
 
     with st.form("patient_features", clear_on_submit=False):
-        st.markdown("**" + ("Core measurements" if lang == "en" else "القياسات الأساسية") + "**")
+        st.markdown("**" + t["core"] + "**")
         a, b, c = st.columns(3)
         age = a.number_input(t["age"], min_value=1.0, max_value=110.0, value=None, step=1.0, key="age", placeholder="—")
         height = b.number_input(t["height"], min_value=80.0, max_value=230.0, value=None, step=1.0, key="height", placeholder="—")
         weight = c.number_input(t["weight"], min_value=10.0, max_value=300.0, value=None, step=1.0, key="weight", placeholder="—")
-        st.markdown("**" + ("Laboratory measurements" if lang == "en" else "القياسات المعملية") + "**")
+        st.markdown("**" + t["lab"] + "**")
         d, e, f = st.columns(3)
         glucose = d.number_input(t["glucose"], min_value=0.01, value=None, key="glucose", placeholder="—")
         insulin = e.number_input(t["insulin"], min_value=0.01, value=None, key="insulin", placeholder="—")
@@ -330,30 +334,33 @@ if st.session_state.screen == "input":
                     st.session_state.screen = "results"
                     st.rerun()
                 except Exception as exc:
-                    st.error(f"Could not prepare the dataset or models: {exc}")
+                    st.error(t["load_error"])
 
     st.info(t["notice"])
 
 else:
     back_col, title_col = st.columns([1, 4])
     with back_col:
-        if st.button("← " + ("Back to input" if lang == "en" else "العودة للإدخال"), use_container_width=True):
+        if st.button("← " + t["back"], use_container_width=True):
             st.session_state.screen = "input"
             st.rerun()
     with title_col:
-        st.markdown("<div class='eyebrow'>02 / ANALYSIS DASHBOARD</div>", unsafe_allow_html=True)
+        st.markdown("<div class='eyebrow'>" + t["results_step"] + "</div>", unsafe_allow_html=True)
         st.subheader(t["result_heading"])
 
     result = st.session_state.analysis
     if result is None:
-        st.info("Run an analysis from the input screen first." if lang == "en" else "شغّل التحليل من شاشة الإدخال أولاً.")
+        st.info(t["empty_results"])
     else:
         render_result(result)
-        st.markdown("<div class='eyebrow'>MODEL PERFORMANCE</div>", unsafe_allow_html=True)
+        st.markdown("<div class='eyebrow'>" + t["performance"] + "</div>", unsafe_allow_html=True)
         st.subheader(t["comparison"])
         st.dataframe(
-            result["data"]["comparison"].style.format({
-                "CV Accuracy": "{:.3f}", "CV F1": "{:.3f}", "CV ROC-AUC": "{:.3f}"
+            result["data"]["comparison"].rename(columns={
+                "Model": t["table_model"], "CV Accuracy": t["table_accuracy"],
+                "CV F1": t["table_f1"], "CV ROC-AUC": t["table_auc"]
+            }).style.format({
+                t["table_accuracy"]: "{:.3f}", t["table_f1"]: "{:.3f}", t["table_auc"]: "{:.3f}"
             }),
             use_container_width=True,
             hide_index=True
