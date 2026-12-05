@@ -1,14 +1,88 @@
-"""Lightweight checks for the educational app's feature schema and model factory."""
-from app import FEATURES, make_models
+"""Unit and Streamlit interaction checks for BreastHealth AI."""
+from pathlib import Path
+import joblib
+import pandas as pd
+from streamlit.testing.v1 import AppTest
 
-def test_expected_feature_schema():
-    assert FEATURES == [
-        "Age", "BMI", "Glucose", "Insulin", "HOMA", "Leptin",
-        "Adiponectin", "Resistin", "MCP.1"
-    ]
+from validation import LAB_LIMITS, validate_lab_values
 
-def test_six_estimators_are_available():
-    models = make_models()
-    assert len(models) == 6
-    assert "Logistic Regression" in models
-    assert "Gradient Boosting" in models
+ROOT=Path(__file__).resolve().parent
+FEATURES=["Age","BMI","Glucose","Insulin","HOMA","Leptin","Adiponectin","Resistin","MCP.1"]
+
+def launch_app():
+    return AppTest.from_file(str(ROOT/"web_app.py"),default_timeout=30).run()
+
+def find_button(at,text):
+    for button in at.button:
+        if text in button.label:
+            return button
+    raise AssertionError(f"Button containing {text!r} was not rendered")
+
+def test_all_laboratory_fields_have_dataset_based_bounds():
+    assert set(LAB_LIMITS)=={"glucose","insulin","homa","leptin","adiponectin","resistin","mcp"}
+    assert all(low>0 and high>low for low,high in LAB_LIMITS.values())
+
+def test_extreme_and_missing_values_are_rejected():
+    values={"glucose":90,"insulin":8,"homa":1.2,"leptin":20,"adiponectin":10,"resistin":12,"mcp":400}
+    assert validate_lab_values(values)==[]
+    values["glucose"]=10**12
+    assert "glucose" in validate_lab_values(values)
+    values["mcp"]=None
+    assert "mcp" in validate_lab_values(values)
+
+def test_saved_model_and_normal_sample_inference():
+    bundle=joblib.load(ROOT/"models"/"coimbra_model.joblib")
+    assert bundle["dataset_size"]==116
+    assert bundle["test_size"]==29
+    assert bundle["selected_by"].startswith("5-fold stratified CV")
+    assert sum(sum(row) for row in bundle["confusion_matrix"])==29
+    assert len(bundle["roc_fpr"])==len(bundle["roc_tpr"])
+    assert len(bundle["comparison"])==6
+    sample=pd.DataFrame([[42,61/1.62**2,86,6.4,1.36,8.2,18.1,6.7,310]],columns=FEATURES)
+    probabilities=bundle["model"].predict_proba(sample)[0]
+    assert int(bundle["model"].predict(sample)[0]) in {1,2}
+    assert abs(float(probabilities.sum())-1.0)<1e-8
+
+def test_app_starts_in_arabic_with_blank_fields_and_single_header():
+    at=launch_app()
+    assert not at.exception
+    assert len(at.number_input)==10
+    assert all(widget.value is None for widget in at.number_input)
+    assert any("ابدأ التحليل" in item.value for item in at.markdown)
+    source=(ROOT/"web_app.py").read_text(encoding="utf-8")
+    assert source.count("<div class='compact-header'>")==1
+    assert "@media (max-width:760px)" in source
+
+def test_empty_form_shows_required_fields_message():
+    at=launch_app()
+    find_button(at,"ابدأ التحليل").click().run()
+    assert any("أدخل" in item.value for item in at.error)
+
+def test_language_switch_changes_input_heading():
+    at=launch_app()
+    find_button(at,"English").click().run()
+    assert any("Start Analysis" in item.value for item in at.markdown)
+
+def test_results_dashboard_and_back_keep_previous_values():
+    at=AppTest.from_file(str(ROOT/"web_app.py"),default_timeout=30)
+    bundle=joblib.load(ROOT/"models"/"coimbra_model.joblib")
+    bundle["name"]=bundle["model_name"]
+    bundle["comparison"]=pd.DataFrame(bundle["comparison"])
+    at.session_state["screen"]="results"
+    at.session_state["analysis"]={
+        "data":bundle,"prediction":1,"confidence":72.0,
+        "class2_probability":28.0,"bmi":61/(1.62**2)
+    }
+    previous={"age":42.0,"height":162.0,"weight":61.0,"glucose":86.0,
+              "insulin":6.4,"homa":1.36,"leptin":8.2,"adiponectin":18.1,
+              "resistin":6.7,"mcp":310.0}
+    for key,value in previous.items():
+        at.session_state[key]=value
+    at.run()
+    assert not at.exception
+    assert any("مصفوفة الالتباس" in item.value for item in at.markdown)
+    find_button(at,"العودة إلى الإدخال").click().run()
+    assert at.session_state["screen"]=="input"
+    for widget in at.number_input:
+        if widget.key in previous:
+            assert widget.value==previous[widget.key]

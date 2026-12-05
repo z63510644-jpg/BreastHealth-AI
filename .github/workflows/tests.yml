@@ -1,0 +1,38 @@
+name: BreastHealth checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Build offline model from local dataset
+        run: python train_model.py
+      - name: Run tests
+        run: pytest -q tests.py
+      - name: Save the verified model artifact in the same commit
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add models/coimbra_model.joblib README.md
+          if ! git diff --cached --quiet; then
+            git commit --amend --no-edit
+            git push --force-with-lease origin HEAD:main
+          fi

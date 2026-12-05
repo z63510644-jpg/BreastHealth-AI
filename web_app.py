@@ -1,6 +1,8 @@
 import streamlit as st
 import pandas as pd
-import numpy as np
+import joblib
+from pathlib import Path
+from validation import LAB_LIMITS, validate_lab_values
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
@@ -11,12 +13,13 @@ from sklearn.svm import SVC
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score
-from ucimlrepo import fetch_ucirepo
 
 st.set_page_config(page_title="BreastHealth AI", page_icon="🧬", layout="wide")
 
 FEATURES = ["Age", "BMI", "Glucose", "Insulin", "HOMA", "Leptin", "Adiponectin", "Resistin", "MCP.1"]
 SEED = 42
+ROOT = Path(__file__).resolve().parent
+MODEL_PATH = ROOT / "models" / "coimbra_model.joblib"
 
 TEXT = {
  "en": {
@@ -25,9 +28,9 @@ TEXT = {
   "heading":"Start Analysis","intro":"Provide measurements to compare models.",
   "age":"Age (years)","height":"Height (cm)","weight":"Weight (kg)","glucose":"Glucose","insulin":"Insulin","homa":"HOMA","leptin":"Leptin","adiponectin":"Adiponectin","resistin":"Resistin","mcp":"MCP.1",
   "run":"Run analysis","clear":"Clear all fields","need":"Please complete every field using a valid positive number.",
-  "loading":"Preparing the dataset and evaluating the models… the first run may take a little longer.",
+  "loading":"Loading the saved model…",
   "prediction":"Model classification","confidence":"Confidence in predicted class","disease_probability":"Model output for dataset class 2",
-  "control":"Control group (dataset label 1)","patient":"Case group (dataset label 2)","metrics":"Held-out test performance","comparison":"Cross-validation model comparison",
+  "control":"Control group (dataset label 1)","patient":"Case group (dataset label 2)","metrics":"Held-out test performance","test_context":"Final metrics are calculated once on the held-out test split ({test_size} records); model selection used training-only cross-validation. Dataset size: {dataset_size} records.","comparison":"Cross-validation model comparison","confusion_matrix":"Confusion matrix — test set","roc_curve":"ROC curve — test set","actual_1":"Actual 1","actual_2":"Actual 2","predicted_1":"Predicted 1","predicted_2":"Predicted 2","bounds_note":"Input limits use the dataset range plus a margin; they are not medical reference ranges.","range_error":"One or more laboratory values are outside the allowed dataset-based input bounds.","model_error":"The saved model could not be loaded. Please contact the project maintainer.",
   "model":"Selected model","bmi":"Calculated BMI","accuracy":"Accuracy","precision":"Precision","recall":"Recall","f1":"F1 score","auc":"ROC-AUC",
   "probability_note":"This percentage is an uncalibrated model output from a small dataset (116 records), not a real medical probability or an individual diagnosis.",
   "notice":"Educational project only — not a medical device. The small Coimbra dataset does not validate screening, diagnosis, or an individual's disease risk. Never use this result to make healthcare decisions.",
@@ -47,9 +50,9 @@ TEXT = {
   "heading":"ابدأ التحليل","intro":"أدخل البيانات المطلوبة لمقارنة النماذج.",
   "age":"العمر (بالسنوات)","height":"الطول (سم)","weight":"الوزن (كجم)","glucose":"الجلوكوز","insulin":"الإنسولين","homa":"مؤشر HOMA","leptin":"اللبتين","adiponectin":"أديبونيكتين","resistin":"ريزيستين","mcp":"MCP.1",
   "run":"ابدأ التحليل","clear":"مسح جميع الحقول","need":"من فضلك أدخل قيمة رقمية موجبة في كل الحقول.",
-  "loading":"جارٍ تجهيز البيانات وتقييم النماذج… قد يستغرق التشغيل الأول وقتًا أطول.",
+  "loading":"جارٍ تحميل النموذج المحفوظ…",
   "prediction":"تصنيف النموذج","confidence":"ثقة النموذج في التصنيف","disease_probability":"ناتج النموذج للفئة الثانية في مجموعة البيانات",
-  "control":"مجموعة الضبط (التصنيف رقم 1)","patient":"مجموعة الحالات (التصنيف رقم 2)","metrics":"أداء النموذج على بيانات الاختبار","comparison":"مقارنة النماذج بالتحقق المتقاطع",
+  "control":"مجموعة الضبط (التصنيف رقم 1)","patient":"مجموعة الحالات (التصنيف رقم 2)","metrics":"أداء النموذج على بيانات الاختبار","test_context":"المقاييس التالية محسوبة مرة واحدة على مجموعة الاختبار المنفصلة ({test_size} سجلًا)، بعد اختيار النموذج بالتحقق المتقاطع على بيانات التدريب فقط. حجم مجموعة البيانات: {dataset_size} سجلًا.","comparison":"مقارنة النماذج بالتحقق المتقاطع","confusion_matrix":"مصفوفة الالتباس — بيانات الاختبار","roc_curve":"منحنى ROC — بيانات الاختبار","actual_1":"الفئة الفعلية ١","actual_2":"الفئة الفعلية ٢","predicted_1":"الفئة المتوقعة ١","predicted_2":"الفئة المتوقعة ٢","bounds_note":"حدود الإدخال مبنية على نطاق مجموعة البيانات مع هامش إضافي، وليست نطاقات مرجعية طبية.","range_error":"هناك قيمة معملية واحدة أو أكثر خارج حدود الإدخال المسموح بها بناءً على مجموعة البيانات.","model_error":"تعذر تحميل النموذج المحفوظ. يرجى مراجعة مسؤول المشروع.",
   "model":"النموذج المختار","bmi":"مؤشر كتلة الجسم المحسوب","accuracy":"الدقة","precision":"الإحكام","recall":"الاستدعاء","f1":"درجة F1","auc":"المساحة تحت المنحنى",
   "probability_note":"هذه النسبة ناتج غير مُعاير لنموذج دُرّب على مجموعة صغيرة (116 سجلًا)، وليست احتمالًا طبيًا حقيقيًا أو تشخيصًا فرديًا.",
   "notice":"هذا مشروع تعليمي فقط وليس جهازًا طبيًا. مجموعة Coimbra صغيرة ولا تثبت صلاحية الفحص أو التشخيص أو تقدير خطر المرض لشخص بعينه. لا تستخدم النتيجة لاتخاذ قرارات صحية.",
@@ -84,7 +87,7 @@ st.markdown("""
 .compact-header {display:flex;align-items:center;gap:.65rem;min-width:0;padding:.12rem 0 .2rem;}
 .compact-icon {display:inline-flex;align-items:center;justify-content:center;flex:0 0 2.45rem;width:2.45rem;height:2.45rem;border-radius:.85rem;background:#e5f0e8;font-size:1.35rem;line-height:1;}
 .compact-brand {font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:800;letter-spacing:-.035em;line-height:1.2;color:var(--forest);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-div.st-key-language-switch button {white-space:normal;line-height:1.25;min-height:2.55rem;}
+div.st-key-breasthealth-language-switch button {white-space:normal;line-height:1.25;min-height:2.55rem;}
 
 .eyebrow {color:#638674;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:.2rem 0 .55rem;}
 .section-card {padding:clamp(1rem,2vw,1.45rem);border:1px solid var(--line);border-radius:20px;background:#fff;margin:.8rem 0 1.15rem;box-shadow:0 8px 24px rgba(25,61,47,.045);}
@@ -139,104 +142,48 @@ if lang == "ar":
     """, unsafe_allow_html=True)
 
 @st.cache_resource(show_spinner=False)
-def evaluate_models():
-    dataset = fetch_ucirepo(id=451)
-    X = dataset.data.features.copy()
-    y = pd.to_numeric(dataset.data.targets.iloc[:, 0], errors="raise").astype(int)
-    X = X.apply(pd.to_numeric, errors="coerce")[FEATURES]
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=.25, random_state=SEED, stratify=y
-    )
-    models = {
-        "Logistic Regression": Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler()),
-            ("model", LogisticRegression(max_iter=2000, class_weight="balanced", random_state=SEED))
-        ]),
-        "Random Forest": Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
-            ("model", RandomForestClassifier(n_estimators=250, min_samples_leaf=2, class_weight="balanced", random_state=SEED))
-        ]),
-        "SVM": Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler()),
-            ("model", SVC(C=1.0, kernel="rbf", probability=True, class_weight="balanced", random_state=SEED))
-        ]),
-        "KNN": Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler()),
-            ("model", KNeighborsClassifier(n_neighbors=5, weights="distance"))
-        ]),
-        "Decision Tree": Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
-            ("model", DecisionTreeClassifier(max_depth=3, min_samples_leaf=3, class_weight="balanced", random_state=SEED))
-        ]),
-        "Gradient Boosting": Pipeline([
-            ("imputer", SimpleImputer(strategy="median")),
-            ("model", GradientBoostingClassifier(n_estimators=80, learning_rate=.04, max_depth=1, min_samples_leaf=3, random_state=SEED))
-        ])
-    }
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
-    rows = []
-    for name, est in models.items():
-        scores = cross_validate(
-            est, X_train, y_train, cv=cv,
-            scoring={"accuracy": "accuracy", "f1": "f1", "auc": "roc_auc"}
-        )
-        rows.append({
-            "Model": name,
-            "CV Accuracy": scores["test_accuracy"].mean(),
-            "CV F1": scores["test_f1"].mean(),
-            "CV ROC-AUC": scores["test_auc"].mean()
-        })
-    best = max(rows, key=lambda r: r["CV ROC-AUC"])["Model"]
-    model = models[best].fit(X_train, y_train)
-    pred = model.predict(X_test)
-    positive_class = 2
-    proba = model.predict_proba(X_test)[:, list(model.classes_).index(positive_class)]
-    metrics = {
-        "Accuracy": accuracy_score(y_test, pred),
-        "Precision": precision_score(y_test, pred, pos_label=positive_class, zero_division=0),
-        "Recall": recall_score(y_test, pred, pos_label=positive_class, zero_division=0),
-        "F1": f1_score(y_test, pred, pos_label=positive_class, zero_division=0),
-        "ROC-AUC": roc_auc_score((y_test == positive_class).astype(int), proba)
-    }
-    return {
-        "model": model,
-        "name": best,
-        "metrics": metrics,
-        "comparison": pd.DataFrame(rows).sort_values("CV ROC-AUC", ascending=False).reset_index(drop=True)
-    }
+def load_model_bundle():
+    """Load the checked-in model and fixed test metadata once per process."""
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(f"Missing saved model: {MODEL_PATH}")
+    bundle = joblib.load(MODEL_PATH)
+    bundle["name"] = bundle["model_name"]
+    bundle["comparison"] = pd.DataFrame(bundle["comparison"])
+    return bundle
 
 
 def render_result(result):
+    data = result["data"]
     pred = result["prediction"]
-    st.markdown("<div class='result-card'>", unsafe_allow_html=True)
-    st.subheader(t["result_heading"])
-    st.markdown("### " + (t["patient"] if pred == 2 else t["control"]))
-    st.caption(t["prediction"])
-    st.markdown(
-        "<div class='muted-note'>" + t["disease_probability"] + "</div>"
-        + "<div class='probability-value'>" + f'{result["class2_probability"]:.1f}%' + "</div>",
-        unsafe_allow_html=True
-    )
-    st.progress(max(0.0, min(1.0, result["class2_probability"] / 100.0)))
-    st.caption(t["probability_note"])
-    st.markdown("</div>", unsafe_allow_html=True)
-
+    with st.container(border=True):
+        st.markdown("### " + (t["patient"] if pred == 2 else t["control"]))
+        st.caption(t["prediction"])
+        st.markdown(
+            "<div class='muted-note'>" + t["disease_probability"] + "</div>"
+            + "<div class='probability-value'>" + f'{result["class2_probability"]:.1f}%' + "</div>",
+            unsafe_allow_html=True
+        )
+        st.progress(max(0.0, min(1.0, result["class2_probability"] / 100.0)))
+        st.caption(t["probability_note"])
     a, b, c = st.columns(3)
     a.metric(t["confidence"], f'{result["confidence"]:.1f}%')
     b.metric(t["bmi"], f'{result["bmi"]:.1f}')
-    c.metric(t["model"], result["data"]["name"])
-
+    c.metric(t["model"], data["name"])
     st.subheader(t["metrics"])
-    metric_labels = [
-        ("Accuracy", "accuracy"), ("Precision", "precision"), ("Recall", "recall"),
-        ("F1", "f1"), ("ROC-AUC", "auc")
-    ]
+    st.caption(t["test_context"].format(test_size=data["test_size"], dataset_size=data["dataset_size"]))
+    labels = [("Accuracy","accuracy"),("Precision","precision"),("Recall","recall"),("F1","f1"),("ROC-AUC","auc")]
     cols = st.columns(5)
-    for col, (key, label) in zip(cols, metric_labels):
-        col.metric(t[label], f'{result["data"]["metrics"][key]:.3f}')
+    for col,(key,label) in zip(cols,labels):
+        col.metric(t[label],f'{data["metrics"][key]:.3f}')
+    left,right=st.columns(2)
+    with left:
+        st.markdown("**"+t["confusion_matrix"]+"**")
+        cm=pd.DataFrame(data["confusion_matrix"],index=[t["actual_1"],t["actual_2"]],columns=[t["predicted_1"],t["predicted_2"]])
+        st.dataframe(cm,use_container_width=True)
+    with right:
+        st.markdown("**"+t["roc_curve"]+"**")
+        roc_data=pd.DataFrame({"False Positive Rate":data["roc_fpr"],"True Positive Rate":data["roc_tpr"]})
+        st.line_chart(roc_data,x="False Positive Rate",y="True Positive Rate",height=250,use_container_width=True)
 
 
 
@@ -266,6 +213,11 @@ for key in FIELD_KEYS:
     if key not in st.session_state:
         st.session_state[key] = None
 
+try:
+    MODEL_BUNDLE = load_model_bundle()
+except Exception:
+    MODEL_BUNDLE = None
+
 # Minimal compact header: brand identity and language switch only.
 brand_col, lang_col = st.columns([5, 1], vertical_alignment="center")
 with brand_col:
@@ -277,7 +229,7 @@ with brand_col:
         unsafe_allow_html=True
     )
 with lang_col:
-    if st.button("🌐  " + t["language"], key="language-switch", use_container_width=True):
+    if st.button("🌐  " + t["language"], key="breasthealth-language-switch", use_container_width=True):
         st.session_state.lang = "ar" if lang == "en" else "en"
         st.rerun()
 
@@ -307,16 +259,17 @@ if st.session_state.screen == "input":
         weight = st.number_input(t["weight"], min_value=10.0, max_value=300.0, value=None, step=1.0, key="weight", placeholder="—")
         st.markdown("<div style='height:.35rem'></div>", unsafe_allow_html=True)
         st.markdown("**" + t["lab"] + "**")
+        st.caption(t["bounds_note"])
         lab_a, lab_b = st.columns(2)
-        glucose = lab_a.number_input(t["glucose"], min_value=0.01, value=None, key="glucose", placeholder="—")
-        insulin = lab_b.number_input(t["insulin"], min_value=0.01, value=None, key="insulin", placeholder="—")
+        glucose = lab_a.number_input(t["glucose"], min_value=32.0, max_value=230.0, value=None, key="glucose", placeholder="—")
+        insulin = lab_b.number_input(t["insulin"], min_value=0.5, max_value=70.0, value=None, key="insulin", placeholder="—")
         lab_c, lab_d = st.columns(2)
-        homa = lab_c.number_input(t["homa"], min_value=0.01, value=None, key="homa", placeholder="—")
-        leptin = lab_d.number_input(t["leptin"], min_value=0.01, value=None, key="leptin", placeholder="—")
+        homa = lab_c.number_input(t["homa"], min_value=0.1, max_value=30.0, value=None, key="homa", placeholder="—")
+        leptin = lab_d.number_input(t["leptin"], min_value=0.5, max_value=110.0, value=None, key="leptin", placeholder="—")
         lab_e, lab_f = st.columns(2)
-        adiponectin = lab_e.number_input(t["adiponectin"], min_value=0.01, value=None, key="adiponectin", placeholder="—")
-        resistin = lab_f.number_input(t["resistin"], min_value=0.01, value=None, key="resistin", placeholder="—")
-        mcp = st.number_input(t["mcp"], min_value=0.01, value=None, key="mcp", placeholder="—")
+        adiponectin = lab_e.number_input(t["adiponectin"], min_value=0.2, max_value=46.0, value=None, key="adiponectin", placeholder="—")
+        resistin = lab_f.number_input(t["resistin"], min_value=0.5, max_value=100.0, value=None, key="resistin", placeholder="—")
+        mcp = st.number_input(t["mcp"], min_value=10.0, max_value=2050.0, value=None, key="mcp", placeholder="—")
         submitted = st.form_submit_button(t["run"], type="primary", use_container_width=True)
 
     reset_col, hint_col = st.columns([1, 3])
@@ -330,31 +283,31 @@ if st.session_state.screen == "input":
         if any(value is None for value in values):
             st.error(t["need"])
         else:
-            with st.spinner(t["loading"]):
-                try:
-                    data = evaluate_models()
-                    bmi = weight / ((height / 100) ** 2)
-                    row = pd.DataFrame(
-                        [[age, bmi, glucose, insulin, homa, leptin, adiponectin, resistin, mcp]],
-                        columns=FEATURES
-                    )
-                    model = data["model"]
-                    pred = int(model.predict(row)[0])
-                    probs = model.predict_proba(row)[0]
-                    classes = list(model.classes_)
-                    confidence = float(probs[classes.index(pred)] * 100)
-                    class2_probability = float(probs[classes.index(2)] * 100)
-                    st.session_state.analysis = {
-                        "data": data,
-                        "prediction": pred,
-                        "confidence": confidence,
-                        "class2_probability": class2_probability,
-                        "bmi": bmi
-                    }
-                    st.session_state.screen = "results"
-                    st.rerun()
-                except Exception as exc:
-                    st.error(t["load_error"])
+            invalid_lab = validate_lab_values({
+                "glucose": glucose, "insulin": insulin, "homa": homa,
+                "leptin": leptin, "adiponectin": adiponectin,
+                "resistin": resistin, "mcp": mcp
+            })
+            if invalid_lab:
+                st.error(t["range_error"])
+            elif MODEL_BUNDLE is None:
+                st.error(t["model_error"])
+            else:
+                data = MODEL_BUNDLE
+                bmi = weight / ((height / 100) ** 2)
+                row = pd.DataFrame([[age,bmi,glucose,insulin,homa,leptin,adiponectin,resistin,mcp]],columns=FEATURES)
+                model = data["model"]
+                pred = int(model.predict(row)[0])
+                probs = model.predict_proba(row)[0]
+                classes = list(model.classes_)
+                confidence = float(probs[classes.index(pred)] * 100)
+                class2_probability = float(probs[classes.index(2)] * 100)
+                st.session_state.analysis = {
+                    "data": data, "prediction": pred, "confidence": confidence,
+                    "class2_probability": class2_probability, "bmi": bmi
+                }
+                st.session_state.screen = "results"
+                st.rerun()
 
     st.info(t["notice"])
 
