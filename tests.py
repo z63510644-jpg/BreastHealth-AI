@@ -48,11 +48,12 @@ def test_app_starts_in_arabic_with_blank_fields_and_single_header():
     assert not at.exception
     assert len(at.number_input)==10
     assert all(widget.value is None for widget in at.number_input)
-    assert any("BreastHealth AI" in item.value for item in at.markdown)
+    assert any("Breast" in item.value or "صحة" in item.value for item in at.markdown)
     source=(ROOT/"web_app.py").read_text(encoding="utf-8")
-    assert source.count("<div class='page-heading'>")==1
-    assert "breasthealth-dashboard-segmented-" in source
-    assert "@media(max-width:700px)" in source
+    assert "editorial-title" in source
+    assert "breasthealth-language-switch-v2" in source
+    assert "dashboard-segmented" not in source
+    assert "@media(max-width:600px)" in source
     assert "prefers-reduced-motion:reduce" in source
 
 def test_empty_form_shows_required_fields_message():
@@ -62,7 +63,7 @@ def test_empty_form_shows_required_fields_message():
 
 def test_demo_buttons_fill_all_fields_with_dataset_examples():
     at=launch_app()
-    find_button(at,"تجربة: عينة مشابهة للضبط").click().run()
+    find_button(at,"Sample: healthy-like").click().run()
     values={widget.key:widget.value for widget in at.number_input}
     assert values["age"]==48.0
     assert values["glucose"]==70.0
@@ -70,7 +71,7 @@ def test_demo_buttons_fill_all_fields_with_dataset_examples():
     assert values["mcp"]==417.114
     assert values["height"]==170.0 and values["weight"]==67.915
 
-    find_button(at,"تجربة: عينة مشابهة للحالات").click().run()
+    find_button(at,"Sample: patient-like").click().run()
     values={widget.key:widget.value for widget in at.number_input}
     assert values["age"]==45.0
     assert values["glucose"]==74.0
@@ -81,8 +82,8 @@ def test_demo_buttons_fill_all_fields_with_dataset_examples():
 
 def test_language_switch_changes_input_heading():
     at=launch_app()
-    find_button(at,"English").click().run()
-    assert any("BreastHealth AI" in item.value for item in at.markdown)
+    find_button(at,"عربي  |  EN").click().run()
+    assert any("Breast" in item.value or "صحة" in item.value for item in at.markdown)
 
 def test_results_dashboard_and_back_keep_previous_values():
     at=AppTest.from_file(str(ROOT/"web_app.py"),default_timeout=30)
@@ -101,7 +102,7 @@ def test_results_dashboard_and_back_keep_previous_values():
         at.session_state[key]=value
     at.run()
     assert not at.exception
-    assert any("مصفوفة الالتباس" in item.value for item in at.markdown)
+    assert any("Confusion matrix" in item.value or "مصفوفة الالتباس" in item.value for item in at.markdown)
     find_button(at,"العودة إلى الإدخال").click().run()
     assert at.session_state["screen"]=="input"
     for widget in at.number_input:

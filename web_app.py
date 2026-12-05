@@ -78,104 +78,24 @@ t = TEXT[lang]
 
 st.markdown("""
 <style>
-@property --score{syntax:"<percentage>";inherits:false;initial-value:0%}
-@property --counter{syntax:"<integer>";inherits:true;initial-value:0}
-@property --decimal{syntax:"<integer>";inherits:true;initial-value:0}
-:root{--canvas:#F5F7FF;--surface:#fff;--hairline:#DFE8F5;--ink:#1D1D1F;--secondary:#667085;--blue:#0A84FF;--green:#30D158;--purple:#BF5AF2;--orange:#FF9F0A;--cyan:#64D2FF;--field:#F4F7FC;--card-shadow:0 8px 28px rgba(35,57,105,.08)}
-html,body,[class*="css"]{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,sans-serif}
-.stApp{background:linear-gradient(135deg,#F5F7FF 0%,#EEF9F4 100%) fixed;color:var(--ink)}
-.block-container{max-width:980px;padding:2.2rem clamp(1rem,3vw,2rem) 4rem;overflow-x:hidden}
-#MainMenu,footer,[data-testid="stStatusWidget"],[data-testid="stToolbar"],.stDeployButton{display:none!important}
-[data-testid="stHeader"]{background:transparent}
-.page-heading{text-align:center;padding:.35rem 0 1.25rem;animation:fade-rise .4s ease-out both}
-.page-heading h1{font-size:clamp(2rem,5vw,2.5rem);font-weight:650;letter-spacing:-.02em;line-height:1.12;color:var(--ink);margin:0 0 .5rem}
-.page-heading p{font-size:13px;color:var(--secondary);margin:0;line-height:1.5}
-.section-caption,.stCaption{font-size:13px!important;line-height:1.5;color:var(--secondary)!important}
-.stMarkdown p,.stText{font-size:16px;line-height:1.47;color:var(--ink)}
-[data-testid="stVerticalBlockBorderWrapper"]{background:rgba(255,255,255,.96);border:1px solid #DDE7F8!important;border-radius:22px!important;padding:0!important;box-shadow:var(--card-shadow);animation:fade-rise .5s cubic-bezier(.2,.75,.25,1) both;transition:transform .24s ease,box-shadow .24s ease}
-[data-testid="stVerticalBlockBorderWrapper"]:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(35,57,105,.13)}
-[data-testid="stVerticalBlockBorderWrapper"]:nth-of-type(1){animation-delay:.04s}
-[data-testid="stVerticalBlockBorderWrapper"]:nth-of-type(2){animation-delay:.10s}
-[data-testid="stVerticalBlockBorderWrapper"]:nth-of-type(3){animation-delay:.16s}
-[data-testid="stVerticalBlockBorderWrapper"]:nth-of-type(4){animation-delay:.22s}
-[data-testid="stVerticalBlockBorderWrapper"]:nth-of-type(5){animation-delay:.28s}
-[data-testid="stVerticalBlockBorderWrapper"]>div{padding:24px}
-[data-testid="stVerticalBlockBorderWrapper"]:has(.section-accent.basics){border-inline-start:4px solid #0A84FF!important}
-[data-testid="stVerticalBlockBorderWrapper"]:has(.section-accent.blood){border-inline-start:4px solid #30D158!important}
-[data-testid="stVerticalBlockBorderWrapper"]:has(.section-accent.hormones){border-inline-start:4px solid #BF5AF2!important}
-.section-accent{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:650;margin:0 0 .5rem}
-.section-accent span:first-child{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;font-size:18px}
-.section-accent.basics{color:#0A84FF}.section-accent.basics span:first-child{background:#E8F3FF}
-.section-accent.blood{color:#20A84A}.section-accent.blood span:first-child{background:#E9FBEF}
-.section-accent.hormones{color:#A843D9}.section-accent.hormones span:first-child{background:#F6EAFE}
-[data-testid="stWidgetLabel"] p{font-size:14px;font-weight:550;color:var(--ink);margin-bottom:.35rem}
-[data-testid="stNumberInput"] input,[data-testid="stSelectbox"] input{background:var(--field)!important;border:1px solid #E7ECF5!important;border-radius:12px!important;min-height:46px;color:var(--ink)}
-[data-testid="stNumberInput"] input:focus,[data-testid="stSelectbox"] input:focus{outline:3px solid rgba(10,132,255,.16)!important;border-color:var(--blue)!important}
-[data-testid="stNumberInput"] button{background:var(--field)!important;border:0!important}
-[data-testid="stMetric"]{background:linear-gradient(145deg,#fff,#FAFCFF);border:1px solid #E2EAF7;border-radius:18px;padding:16px;min-height:108px;box-shadow:0 4px 16px rgba(31,55,100,.045);overflow-wrap:anywhere;transition:transform .22s ease,box-shadow .22s ease}
-[data-testid="stMetric"]:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(31,55,100,.12)}
-[data-testid="stMetricLabel"]{font-size:13px;color:var(--secondary);white-space:normal;line-height:1.4}
-[data-testid="stMetricValue"]{font-size:24px;font-weight:650;color:var(--ink)}
-[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) [data-testid="column"]:nth-child(1) [data-testid="stMetric"]{border-top:3px solid #0A84FF}
-[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) [data-testid="column"]:nth-child(2) [data-testid="stMetric"]{border-top:3px solid #30D158}
-[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) [data-testid="column"]:nth-child(3) [data-testid="stMetric"]{border-top:3px solid #FF9F0A}
-[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) [data-testid="column"]:nth-child(4) [data-testid="stMetric"]{border-top:3px solid #BF5AF2}
-[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) [data-testid="column"]:nth-child(5) [data-testid="stMetric"]{border-top:3px solid #64D2FF}
-.stButton>button{border-radius:980px;min-height:46px;padding:.55rem 1rem;font-size:14px;font-weight:600;background:#fff;color:#344054;border:1px solid #D8E2F1;transition:transform .16s ease,background .16s ease,box-shadow .16s ease}
-.stButton>button:hover{border-color:#AFC8EE;background:#F7FAFF;box-shadow:0 5px 14px rgba(10,132,255,.10);transform:translateY(-1px)}
-.stButton>button:active{transform:scale(.975) translateY(1px)}
-.stButton>button:focus-visible,[data-testid="stNumberInput"] input:focus-visible{outline:3px solid rgba(10,132,255,.24);outline-offset:2px}
-.stButton>button[kind="primary"]{background:linear-gradient(105deg,#0A84FF 0%,#5E5CE6 100%)!important;color:#fff!important;border:0!important;min-height:50px;font-size:16px;font-weight:650;box-shadow:0 7px 18px rgba(64,105,235,.22)}
-.stButton>button[kind="primary"]:hover{box-shadow:0 10px 23px rgba(64,105,235,.3);filter:saturate(1.08)}
-div[data-testid="stAlert"]{border-radius:16px;border:1px solid rgba(10,132,255,.16);background:rgba(255,255,255,.76);color:#344054;padding:1rem 1.1rem}
-div[data-testid="stAlert"] p{color:inherit}
-div[data-testid="stDataFrame"]{border:1px solid #DDE7F5;border-radius:16px;overflow:hidden}
-hr{border-color:#DDE7F5}
-.segmented-wrap{display:flex;justify-content:center;margin:0 auto 2.1rem}
-[data-testid="stRadio"]{display:flex;justify-content:center}
-[data-testid="stRadio"]>div{display:flex;justify-content:center;gap:3px;padding:4px;border:1px solid rgba(210,222,240,.95);border-radius:980px;background:rgba(255,255,255,.72);backdrop-filter:blur(20px);width:max-content;max-width:100%;margin:0 auto}
-[data-testid="stRadio"] label{padding:.42rem 1.15rem;border-radius:980px;color:var(--secondary);font-size:14px;font-weight:550;white-space:nowrap}
-[data-testid="stRadio"] label:has(input:checked){background:#fff;color:#1D1D1F;box-shadow:0 2px 8px rgba(35,57,105,.12)}
-[data-testid="stRadio"] label p{font-size:14px;margin:0}
-[data-testid="stRadio"] input{display:none}
-.result-hero{display:flex;align-items:center;gap:28px;padding:28px;border:1px solid #DCE7F7;border-radius:24px;background:linear-gradient(120deg,#fff,#F8FBFF 65%,#F8F5FF);box-shadow:var(--card-shadow);margin:.4rem 0 1.1rem;animation:fade-rise .5s ease-out both}
-.ring{width:154px;height:154px;flex:0 0 154px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from -90deg,#0A84FF 0%,#5E5CE6 var(--score),#E8EDF6 var(--score) 100%);position:relative;animation:ring-fill 1.25s cubic-bezier(.2,.75,.25,1) both}
-.ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
-.ring-center{position:relative;z-index:1;text-align:center}
-.ring-value{font-size:35px;font-weight:700;line-height:1.1;color:transparent;background:linear-gradient(100deg,#0A84FF,#5E5CE6);background-clip:text;-webkit-background-clip:text;--counter:0;--decimal:0;animation:count-up 1.2s ease-out .1s both,count-decimal 1.2s ease-out .1s both}
-.ring-value:before{content:counter(pct) "." counter(decimal) "%";counter-reset:pct var(--counter) decimal var(--decimal)}
-.ring-label{font-size:12px;color:var(--secondary);margin-top:5px}
-.result-copy{min-width:0;flex:1}
-.result-copy h2{font-size:24px;font-weight:650;margin:0 0 7px;color:var(--ink)}
-.result-copy p{font-size:15px;line-height:1.5;color:var(--secondary);margin:0}
-.result-note{margin-top:14px;padding:11px 14px;border-radius:12px;background:#F0F5FF;color:#596579;font-size:13px;line-height:1.5}
-.bmi-live{padding:.8rem 1rem;border-radius:12px;background:linear-gradient(120deg,#EFF6FF,#F4F0FF);border:1px solid #DCE8FA;margin:.45rem 0 .25rem}
-.bmi-live .muted-note{font-size:13px;color:var(--secondary)}
-.bmi-live strong{font-size:1.45rem;color:var(--ink)}
-.best-badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.best-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:650;background:#EAF3FF;color:#176BC0;border:1px solid #CFE4FF}
-.best-badge:nth-child(2){background:#EAFBF0;color:#16833A;border-color:#C9F1D5}
-.best-badge:nth-child(3){background:#F5EAFF;color:#8E3DB8;border-color:#E8D1FA}
-.roc-wrap{width:100%;overflow:hidden;border:1px solid #DFE8F5;border-radius:18px;background:#fff;padding:12px}
-.roc-wrap svg{display:block;width:100%;height:auto}
-@keyframes fade-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes ring-fill{from{--score:0%}to{--score:var(--target-score)}}
-@keyframes count-up{from{--counter:0}to{--counter:var(--target-count)}}
-@keyframes count-decimal{from{--decimal:0}to{--decimal:var(--target-decimal)}}
-@media(max-width:700px){
-.block-container{padding:1.2rem .7rem 2.5rem}.page-heading{padding:.35rem 0 1rem}.page-heading h1{font-size:31px}
-[data-testid="stVerticalBlockBorderWrapper"]>div{padding:16px}
-.stHorizontalBlock{flex-wrap:wrap;gap:11px!important}.stHorizontalBlock>[data-testid="column"]{min-width:0!important}
-.stHorizontalBlock:has([data-testid="stMetric"]){display:flex;flex-wrap:wrap}
-.stHorizontalBlock:has([data-testid="stMetric"])>[data-testid="column"]{flex:1 1 calc(50% - 7px)!important;min-width:calc(50% - 7px)!important;width:calc(50% - 7px)!important}
-[data-testid="stMetric"]{padding:12px;min-height:92px}[data-testid="stMetricValue"]{font-size:20px}
-.result-hero{flex-direction:column;align-items:center;text-align:center;padding:20px 14px;gap:17px}.ring{width:136px;height:136px;flex-basis:136px}
-.ring-value{font-size:31px}.result-copy h2{font-size:20px}
-[data-testid="stRadio"]>div{width:100%;justify-content:center}[data-testid="stRadio"] label{flex:1 1 0;padding:.45rem .35rem;text-align:center}
-.stButton>button{width:100%;white-space:normal;min-height:44px;padding:.5rem .65rem}.section-accent{font-size:19px}
-}
-@media(max-width:390px){.block-container{padding-left:.55rem;padding-right:.55rem}.result-note{font-size:12px}.stMarkdown p{overflow-wrap:anywhere}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Cairo:wght@600;700&display=swap');
+:root{--cream:#F4F1EA;--ink:#151519;--muted:#6B6B72;--blue:#2F6BFF;--orange:#FF6B3D;--purple:#7C4DFF;--yellow:#FFD23F;--green:#34C98A;--red:#E5484D}
+.stApp{background:var(--cream)!important;color:var(--ink)}html,body,[class*=css]{font-family:Inter,"IBM Plex Sans Arabic",sans-serif}.block-container{max-width:1180px;padding:26px 3vw 52px;overflow-x:hidden}
+#MainMenu,footer,[data-testid=stStatusWidget],[data-testid=stToolbar],.stDeployButton{display:none!important}
+h1,h2,h3,.metric-value{font-family:"Instrument Serif",Georgia,serif!important}.editorial-title{font:clamp(44px,7vw,82px)/.92 "Instrument Serif",Georgia,serif;margin:12px 0}.editorial-title em,.result-title em{color:var(--red)}.editorial-sub,.result-sub{color:var(--muted);line-height:1.7;margin-bottom:22px}
+[data-testid=stVerticalBlockBorderWrapper]{border:0!important;border-radius:28px!important;overflow:hidden;box-shadow:0 10px 30px #1515190d;animation:rise .4s ease-out both;transition:transform .24s,box-shadow .24s}[data-testid=stVerticalBlockBorderWrapper]:hover{transform:translateY(-3px);box-shadow:0 17px 36px #1515191a}
+.stNumberInput label{font-size:12px!important;font-weight:700!important}.stNumberInput input{background:#ffffffb8!important;border:1px solid #15151912!important;border-radius:16px!important;font-weight:700!important}
+.stButton button{border-radius:999px!important;min-height:46px;font-weight:700!important;transition:transform .18s!important}.stButton button:hover{transform:translateY(-1px)}
+.sample-primary .stButton button{background:var(--ink)!important;color:white!important;border:1px solid var(--ink)!important}.sample-secondary .stButton button{background:transparent!important;color:var(--ink)!important;border:1px solid var(--ink)!important}.sample-clear .stButton button{background:transparent!important;border:1px solid #ccc7be!important}
+.run-cta .stButton button{background:var(--ink)!important;color:white!important;border:0!important;border-radius:28px!important;min-height:66px!important;text-align:left!important;padding:0 25px!important;font-size:18px!important}
+.result-title{font:clamp(44px,6vw,68px)/.95 "Instrument Serif",Georgia,serif}.result-top,.result-bottom{display:grid;grid-template-columns:.85fr 1.4fr;gap:16px;margin:16px 0}
+.donut-card,.black-card,.metric-tile,.data-card{border-radius:28px;padding:24px;box-shadow:0 10px 28px #1515190f}.donut-card{background:white;display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:250px}.donut{width:174px;height:174px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#FF6B3D var(--target),#FFD23F var(--target),#eee9e0 0);position:relative;animation:rise .8s ease-out}.donut:before{content:"";position:absolute;inset:13px;border-radius:50%;background:white}.donut-inner{position:relative;text-align:center}.donut-number{font:58px "Instrument Serif",Georgia,serif}.class-pill{margin-top:16px;border-radius:999px;background:#ffe2d8;padding:8px 14px;font-size:12px;font-weight:700}
+.black-card{background:var(--ink);color:white;display:flex;flex-direction:column;justify-content:center;min-height:250px}.black-card .statement{font:clamp(28px,3vw,42px)/1.12 "Instrument Serif",Georgia,serif}.highlight{color:var(--yellow)}
+.metric-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}.metric-tile{min-height:130px;display:flex;flex-direction:column;justify-content:space-between}.metric-value{font-size:42px}.metric-yellow{background:var(--yellow)}.metric-blue{background:var(--blue);color:white}.metric-orange{background:var(--orange);color:white}.metric-black{background:var(--ink);color:white}.metric-green{background:var(--green)}
+.result-bottom{grid-template-columns:1fr 1.15fr}.data-card{background:white;min-width:0}.cm-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.cm-cell{padding:14px;border-radius:18px;min-height:100px;display:flex;flex-direction:column;justify-content:space-between}.cm-cell strong{font:34px "Instrument Serif",Georgia,serif}.cm-blue{background:#d3e3ff}.cm-orange{background:#ffd5c8}.cm-black{background:#151519;color:white}.roc-wrap svg{width:100%;height:auto}.auc-pill{display:inline-block;background:var(--yellow);border-radius:999px;padding:8px 13px;font-weight:800;margin-top:8px}.notice-bento{background:#fff1c2;border:1px solid var(--ink);border-radius:24px;padding:18px 20px;display:flex;gap:12px;margin:18px 0;font-size:13px;line-height:1.65}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}@media(max-width:900px){.result-top,.result-bottom{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.block-container{padding:18px 14px 36px}.editorial-title{font-size:44px}.metric-grid{grid-template-columns:1fr}.donut-card,.black-card{min-height:220px;padding:20px}}
+[dir=rtl] .stApp{font-family:"IBM Plex Sans Arabic",Cairo,sans-serif}[dir=rtl] .editorial-title,[dir=rtl] .result-title{font-family:Cairo,sans-serif!important;text-align:right}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -206,60 +126,24 @@ def load_model_bundle():
 
 
 def render_result(result):
-    data = result["data"]
-    pred = result["prediction"]
-    score = max(0.0, min(100.0, result["class2_probability"]))
-    result_title = t["patient"] if pred == 2 else t["control"]
-    st.markdown(
-        "<div class='result-hero'><div class='ring' style='--score:0%;--target-score:" + f'{score:.1f}' + "%'>"
-        + "<div class='ring-center'><div class='ring-value' style='--target-count:" + str(int(score)) + ";--target-decimal:" + str(int(round((score % 1) * 10))) + "'></div>"
-        + "<div class='ring-label'>" + t["disease_probability"] + "</div></div></div>"
-        + "<div class='result-copy'><h2>" + result_title + "</h2><p>" + t["prediction"] + "</p>"
-        + "<div class='result-note'>" + t["probability_note"] + "</div></div></div>",
-        unsafe_allow_html=True
-    )
-    a, b, c = st.columns(3)
-    a.metric(t["confidence"], f'{result["confidence"]:.1f}%')
-    b.metric(t["bmi"], f'{result["bmi"]:.1f}')
-    c.metric(t["model"], data["name"])
-    st.markdown("## " + t["metrics"])
-    st.caption(t["test_context"].format(test_size=data["test_size"], dataset_size=data["dataset_size"]))
-    labels = [("Accuracy","accuracy"),("Precision","precision"),("Recall","recall"),("F1","f1"),("ROC-AUC","auc")]
-    cols = st.columns(5)
-    for col,(key,label) in zip(cols,labels):
-        col.metric(t[label],f'{data["metrics"][key]:.3f}')
-    st.caption(str(data["test_size"]) + " " + ("test rows" if lang == "en" else "سجل اختبار"))
-    with st.expander(t["confusion_matrix"], expanded=True):
-        st.markdown("### " + t["confusion_matrix"])
-        cm_values = data["confusion_matrix"]
-        max_value = max(max(row) for row in cm_values) or 1
-        headers = [t["predicted_1"], t["predicted_2"]]
-        table_html = "<table style='width:100%;border-collapse:separate;border-spacing:6px;text-align:center'><thead><tr><th></th>"
-        table_html += "".join("<th style='padding:10px;color:#6E6E73;font-size:13px'>" + str(label) + "</th>" for label in headers)
-        table_html += "</tr></thead><tbody>"
-        for row_index, row in enumerate(cm_values):
-            actual_label = t["actual_1"] if row_index == 0 else t["actual_2"]
-            table_html += "<tr><th style='padding:10px;text-align:start;color:#6E6E73;font-size:13px'>" + actual_label + "</th>"
-            for value in row:
-                alpha = 0.10 + (float(value) / max_value) * 0.48
-                table_html += "<td style='padding:16px 10px;border-radius:10px;background:linear-gradient(135deg,rgba(10,132,255," + f'{alpha:.2f}' + "),rgba(94,92,230," + f'{(alpha * .72):.2f}' + "));color:#17365D;font-weight:700'>" + str(value) + "</td>"
-            table_html += "</tr>"
-        table_html += "</tbody></table>"
-        st.markdown(table_html, unsafe_allow_html=True)
-    with st.expander(t["roc_curve"], expanded=True):
-        coords = [(40 + float(x) * 520, 300 - float(y) * 260) for x, y in zip(data["roc_fpr"], data["roc_tpr"])]
-        path = "M " + " L ".join(f"{x:.2f} {y:.2f}" for x, y in coords)
-        roc_svg = (
-            "<div class='roc-wrap'><svg viewBox='0 0 600 340' role='img' aria-label='ROC curve'>"
-            "<defs><linearGradient id='rocGradient' x1='0' y1='1' x2='1' y2='0'><stop offset='0%' stop-color='#0A84FF'/><stop offset='100%' stop-color='#BF5AF2'/></linearGradient></defs>"
-            "<path d='M40 300 L560 40' stroke='#CBD5E1' stroke-width='2' stroke-dasharray='7 7' fill='none'/>"
-            "<path d='" + path + "' stroke='url(#rocGradient)' stroke-width='5' stroke-linecap='round' stroke-linejoin='round' fill='none'/>"
-            "<path d='" + path + " L560 300 L40 300 Z' fill='url(#rocGradient)' opacity='.10'/>"
-            "<path d='M40 300 H560 M40 300 V40' stroke='#98A6B9' stroke-width='1.5' fill='none'/>"
-            "<text x='300' y='332' text-anchor='middle' fill='#667085' font-size='12'>False Positive Rate</text>"
-            "<text x='16' y='170' transform='rotate(-90 16 170)' text-anchor='middle' fill='#667085' font-size='12'>True Positive Rate</text></svg></div>"
-        )
-        st.markdown(roc_svg, unsafe_allow_html=True)
+    data=result["data"]; pred=result["prediction"]
+    score=max(0.0,min(100.0,result["class2_probability"]))
+    st.markdown("<div class='result-title'>Your <em>result</em></div><div class='result-sub'>"+str(data["name"])+" model · BMI "+f'{result["bmi"]:.1f}'+"</div>",unsafe_allow_html=True)
+    pill="Predicted class 2 · patient-like" if pred==2 else "Predicted class 1 · control-like"
+    stat="The model assigns <span class='highlight'>"+f'{score:.1f}%'+"</span> to dataset class 2."
+    st.markdown("<div class='result-top'><div class='donut-card'><div class='donut' style='--target:"+f'{score:.1f}'+"%'><div class='donut-inner'><div class='donut-number'>"+f'{score:.1f}%'+"</div><small>Model output</small></div></div><div class='class-pill'>"+pill+"</div></div><div class='black-card'><div class='statement'>"+stat+"</div><p>Statistical model output from 9 routine markers. It is not a diagnosis.</p></div></div>",unsafe_allow_html=True)
+    labels=[("Accuracy","accuracy","metric-yellow"),("Precision","precision","metric-blue"),("Recall","recall","metric-orange"),("F1","f1","metric-black"),("ROC-AUC","auc","metric-green")]
+    tiles="<div class='metric-grid'>"
+    for key,label,cls in labels: tiles+="<div class='metric-tile "+cls+"'><small>"+t[label]+"</small><div class='metric-value'>"+f'{data["metrics"][key]:.3f}'+"</div></div>"
+    st.markdown(tiles+"</div>",unsafe_allow_html=True)
+    cm=data["confusion_matrix"]; n=data["test_size"]
+    names=["True negative","False positive","False negative","True positive"]; colors=["cm-blue","cm-orange","cm-orange","cm-black"]; vals=[cm[0][0],cm[0][1],cm[1][0],cm[1][1]]
+    cells="".join("<div class='cm-cell "+c+"'><strong>"+str(v)+"</strong><b>"+nm+"</b><small>"+str(n)+" test rows</small></div>" for c,v,nm in zip(colors,vals,names))
+    coords=[(40+float(x)*520,300-float(y)*260) for x,y in zip(data["roc_fpr"],data["roc_tpr"])]
+    path="M "+" L ".join(f"{x:.2f} {y:.2f}" for x,y in coords); auc=float(data["metrics"]["ROC-AUC"])
+    roc="<div class='roc-wrap'><svg viewBox='0 0 600 340'><defs><linearGradient id='rocFill'><stop stop-color='#2F6BFF' stop-opacity='.02'/><stop offset='1' stop-color='#7C4DFF' stop-opacity='.25'/></linearGradient></defs><path d='M40 300 L560 40' stroke='#aaa' stroke-dasharray='7 7' fill='none'/><path d='"+path+" L560 300 L40 300 Z' fill='url(#rocFill)'/><path d='"+path+"' stroke='#2F6BFF' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg></div>"
+    st.markdown("<div class='result-bottom'><div class='data-card'><h3>Confusion matrix</h3><div class='cm-grid'>"+cells+"</div></div><div class='data-card'><h3>ROC curve</h3>"+roc+"<span class='auc-pill'>AUC "+f'{auc:.3f}'+"</span></div></div>",unsafe_allow_html=True)
+    st.markdown("<div class='notice-bento'>🛡️ Uncalibrated probabilities. The model was trained on only 116 records and its probabilities are not calibrated. For education only, not for diagnosis or treatment decisions.</div>",unsafe_allow_html=True)
 
 
 # Two-screen flow: the app opens on a clean input screen and moves to results after Run.
@@ -299,47 +183,29 @@ try:
 except Exception:
     MODEL_BUNDLE = None
 
-# Minimal title area and centered iOS-style segmented dashboard switch.
-lang_col, title_col, spacer_col = st.columns([1, 4, 1], vertical_alignment="center")
-with lang_col:
-    if st.button(t["language"], key="breasthealth-language-switch", use_container_width=True):
-        st.session_state.lang = "ar" if lang == "en" else "en"
-        st.rerun()
-with title_col:
-    st.markdown(
-        "<div class='page-heading'><h1>BreastHealth AI</h1><p>" + t["subtitle"] + "</p></div>",
-        unsafe_allow_html=True
-    )
-st.markdown("<div class='segmented-wrap'>", unsafe_allow_html=True)
-if "dashboard_nav_version" not in st.session_state:
-    st.session_state.dashboard_nav_version = 0
-
-def sync_dashboard_tab():
-    active_key = st.session_state.dashboard_widget_key
-    st.session_state.screen = st.session_state[active_key]
-    st.session_state.dashboard_nav_version += 1
-
-tab_options = ["input", "results"]
-dashboard_widget_key = "breasthealth-dashboard-segmented-" + str(st.session_state.dashboard_nav_version)
-st.session_state.dashboard_widget_key = dashboard_widget_key
-st.radio(
-    "Dashboard tabs",
-    options=tab_options,
-    index=0 if st.session_state.screen == "input" else 1,
-    format_func=lambda value: t["input"] if value == "input" else t["results"],
-    horizontal=True,
-    label_visibility="collapsed",
-    key=dashboard_widget_key,
-    on_change=sync_dashboard_tab
-)
-st.markdown("</div>", unsafe_allow_html=True)
+# Minimal language pill; navigation is controlled only by Run analysis / Back.
+if st.button("EN  |  عربي" if lang=="en" else "عربي  |  EN",key="breasthealth-language-switch-v2"):
+    st.session_state.lang="ar" if lang=="en" else "en"
+    st.rerun()
 
 if st.session_state.screen == "input":
-    input_left, input_right = st.columns(2)
+    st.markdown("<div class='editorial-title'>Breast <em>Health</em><br>AI</div><div class='editorial-sub'>A friendly, educational look at routine blood markers. Fill the form or try a sample.</div>",unsafe_allow_html=True)
+    sa,sb,sc=st.columns([1,1,.55])
+    with sa:
+        st.markdown("<div class='sample-primary'>",unsafe_allow_html=True)
+        st.button("Sample: healthy-like",on_click=apply_demo_sample,args=("Sample 01",),key="sample-healthy-bento",use_container_width=True)
+        st.markdown("</div>",unsafe_allow_html=True)
+    with sb:
+        st.markdown("<div class='sample-secondary'>",unsafe_allow_html=True)
+        st.button("Sample: patient-like",on_click=apply_demo_sample,args=("Sample 02",),key="sample-patient-bento",use_container_width=True)
+        st.markdown("</div>",unsafe_allow_html=True)
+    with sc:
+        st.markdown("<div class='sample-clear'>",unsafe_allow_html=True)
+        st.button("Clear",on_click=reset_inputs,key="clear-bento",use_container_width=True)
+        st.markdown("</div>",unsafe_allow_html=True)
+    input_left,input_right,input_hormones=st.columns(3)
     with input_left.container(border=True):
-        st.markdown("<div class='section-accent basics'><span>⌘</span><span>" + ("Basics" if lang == "en" else "البيانات الأساسية") + "</span></div>", unsafe_allow_html=True)
-        st.caption(t["intro"])
-        st.markdown("<div class='section-caption'>" + t["sample_note"] + "</div>", unsafe_allow_html=True)
+        st.markdown("<div class='section-head'>🔵 Basics</div>",unsafe_allow_html=True)
         age_col, height_col = st.columns(2)
         age = age_col.number_input(t["age"], min_value=1.0, max_value=110.0, value=None, step=1.0, key="age", placeholder="—", help="Years" if lang == "en" else "سنة")
         height = height_col.number_input(t["height"], min_value=80.0, max_value=230.0, value=None, step=1.0, key="height", placeholder="—", help="cm" if lang == "en" else "سم")
@@ -350,15 +216,15 @@ if st.session_state.screen == "input":
             st.markdown("<div class='bmi-live'><div class='muted-note'>" + t["bmi"] + "</div><strong>" + (f"{bmi_live:.1f}" if bmi_live is not None else "—") + "</strong></div>", unsafe_allow_html=True)
 
     with input_right.container(border=True):
-        st.markdown("<div class='section-accent blood'><span>✚</span><span>" + ("Blood markers" if lang == "en" else "مؤشرات الدم") + "</span></div>", unsafe_allow_html=True)
+        st.markdown("<div class='section-head'>🟠 Blood markers</div>",unsafe_allow_html=True)
         st.caption(t["bounds_note"])
         lab_a, lab_b = st.columns(2)
         glucose = lab_a.number_input(t["glucose"], min_value=32.0, max_value=230.0, value=None, key="glucose", placeholder="—", help=("mg/dL · dataset bounds 32–230; not a medical range" if lang == "en" else "ملجم/ديسيلتر · حدود البيانات 32–230 وليست نطاقًا طبيًا"))
         insulin = lab_b.number_input(t["insulin"], min_value=0.5, max_value=70.0, value=None, key="insulin", placeholder="—", help=("μU/mL · dataset bounds 0.5–70; not a medical range" if lang == "en" else "ميكرووحدة/مل · حدود البيانات 0.5–70 وليست نطاقًا طبيًا"))
         homa = st.number_input(t["homa"], min_value=0.1, max_value=30.0, value=None, key="homa", placeholder="—", help=("HOMA · dataset bounds 0.1–30; not a medical range" if lang == "en" else "مؤشر HOMA · حدود البيانات 0.1–30 وليست نطاقًا طبيًا"))
 
-    with st.container(border=True):
-        st.markdown("<div class='section-accent hormones'><span>✧</span><span>" + ("Hormones" if lang == "en" else "الهرمونات") + "</span></div>", unsafe_allow_html=True)
+    with input_hormones.container(border=True):
+        st.markdown("<div class='section-head'>🟣 Hormones</div>",unsafe_allow_html=True)
         hormone_a, hormone_b = st.columns(2)
         leptin = hormone_a.number_input(t["leptin"], min_value=0.5, max_value=110.0, value=None, key="leptin", placeholder="—", help=("ng/mL · dataset bounds 0.5–110; not a medical range" if lang == "en" else "نانوغرام/مل · حدود البيانات 0.5–110 وليست نطاقًا طبيًا"))
         adiponectin = hormone_b.number_input(t["adiponectin"], min_value=0.2, max_value=46.0, value=None, key="adiponectin", placeholder="—", help=("μg/mL · dataset bounds 0.2–46; not a medical range" if lang == "en" else "ميكروغرام/مل · حدود البيانات 0.2–46 وليست نطاقًا طبيًا"))
@@ -366,15 +232,9 @@ if st.session_state.screen == "input":
         resistin = hormone_c.number_input(t["resistin"], min_value=0.5, max_value=100.0, value=None, key="resistin", placeholder="—", help=("ng/mL · dataset bounds 0.5–100; not a medical range" if lang == "en" else "نانوغرام/مل · حدود البيانات 0.5–100 وليست نطاقًا طبيًا"))
         mcp = hormone_d.number_input(t["mcp"], min_value=10.0, max_value=2050.0, value=None, key="mcp", placeholder="—", help=("pg/mL · dataset bounds 10–2050; not a medical range" if lang == "en" else "بيكوغرام/مل · حدود البيانات 10–2050 وليست نطاقًا طبيًا"))
 
-    action_run, action_healthy, action_patient = st.columns([1.35, 1, 1])
-    submitted = action_run.button(t["run"], type="primary", use_container_width=True, key="run-analysis")
-    action_healthy.button(t["demo_healthy"], on_click=apply_demo_sample, args=("Sample 01",), use_container_width=True, key="demo-healthy-like")
-    action_patient.button(t["demo_patient"], on_click=apply_demo_sample, args=("Sample 02",), use_container_width=True, key="demo-patient-like")
-    reset_col, hint_col = st.columns([1, 3])
-    with reset_col:
-        st.button(t["clear"], on_click=reset_inputs, use_container_width=True, key="clear-all-inputs")
-    with hint_col:
-        st.caption(t["sample_note"])
+    st.markdown("<div class='run-cta'>",unsafe_allow_html=True)
+    submitted=st.button("Run analysis  →" if lang=="en" else "ابدأ التحليل ←",type="primary",use_container_width=True,key="run-analysis-bento")
+    st.markdown("</div>",unsafe_allow_html=True)
 
     if submitted:
         values = [age, height, weight, glucose, insulin, homa, leptin, adiponectin, resistin, mcp]
@@ -405,15 +265,13 @@ if st.session_state.screen == "input":
                     "class2_probability": class2_probability, "bmi": bmi
                 }
                 st.session_state.screen = "results"
-                st.session_state.dashboard_nav_version += 1
                 st.rerun()
 
     st.info(t["notice"], icon="ℹ️")
 
 else:
-    if st.button("← " + t["back"], key="back-to-input"):
-        st.session_state.screen = "input"
-        st.session_state.dashboard_nav_version += 1
+    if st.button("← Back to input" if lang=="en" else "العودة إلى الإدخال ←",key="back-to-input-bento"):
+        st.session_state.screen="input"
         st.rerun()
     result = st.session_state.analysis
     if result is None:
