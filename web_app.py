@@ -85,6 +85,43 @@ with top2:
         st.rerun()
 
 tab_input, tab_results, tab_about = st.tabs([t["input"], t["results"], t["about"]])
+@st.cache_resource(show_spinner=False)
+def evaluate_models():
+    dataset = fetch_ucirepo(id=451)
+    X = dataset.data.features.copy()
+    y = pd.to_numeric(dataset.data.targets.iloc[:,0], errors="raise").astype(int)
+    X = X.apply(pd.to_numeric, errors="coerce")[FEATURES]
+    X_train, X_test, y_train, y_test = train_test_split(
+        X,y,test_size=.25,random_state=SEED,stratify=y
+    )
+    models = {
+        "Logistic Regression": Pipeline([("imputer",SimpleImputer(strategy="median")),("scaler",StandardScaler()),("model",LogisticRegression(max_iter=2000,class_weight="balanced",random_state=SEED))]),
+        "Random Forest": Pipeline([("imputer",SimpleImputer(strategy="median")),("model",RandomForestClassifier(n_estimators=250,min_samples_leaf=2,class_weight="balanced",random_state=SEED))]),
+        "SVM": Pipeline([("imputer",SimpleImputer(strategy="median")),("scaler",StandardScaler()),("model",SVC(C=1.0,kernel="rbf",probability=True,class_weight="balanced",random_state=SEED))]),
+        "KNN": Pipeline([("imputer",SimpleImputer(strategy="median")),("scaler",StandardScaler()),("model",KNeighborsClassifier(n_neighbors=5,weights="distance"))]),
+        "Decision Tree": Pipeline([("imputer",SimpleImputer(strategy="median")),("model",DecisionTreeClassifier(max_depth=3,min_samples_leaf=3,class_weight="balanced",random_state=SEED))]),
+        "Gradient Boosting": Pipeline([("imputer",SimpleImputer(strategy="median")),("model",GradientBoostingClassifier(n_estimators=80,learning_rate=.04,max_depth=1,min_samples_leaf=3,random_state=SEED))])
+    }
+    cv=StratifiedKFold(n_splits=5,shuffle=True,random_state=SEED)
+    rows=[]
+    for name,est in models.items():
+        scores=cross_validate(est,X_train,y_train,cv=cv,scoring={"accuracy":"accuracy","f1":"f1","auc":"roc_auc"})
+        rows.append({"Model":name,"CV Accuracy":scores["test_accuracy"].mean(),"CV F1":scores["test_f1"].mean(),"CV ROC-AUC":scores["test_auc"].mean()})
+    best=max(rows,key=lambda r:r["CV ROC-AUC"])["Model"]
+    model=models[best].fit(X_train,y_train)
+    pred=model.predict(X_test)
+    positive_class=2
+    proba=model.predict_proba(X_test)[:,list(model.classes_).index(positive_class)]
+    metrics={
+        "Accuracy":accuracy_score(y_test,pred),
+        "Precision":precision_score(y_test,pred,pos_label=positive_class,zero_division=0),
+        "Recall":recall_score(y_test,pred,pos_label=positive_class,zero_division=0),
+        "F1":f1_score(y_test,pred,pos_label=positive_class,zero_division=0),
+        "ROC-AUC":roc_auc_score((y_test==positive_class).astype(int),proba)
+    }
+    return {"model":model,"name":best,"metrics":metrics,"comparison":pd.DataFrame(rows).sort_values("CV ROC-AUC",ascending=False).reset_index(drop=True)}
+
+
 with tab_input:
     st.subheader(t["heading"])
     st.write(t["intro"])
@@ -150,38 +187,3 @@ with tab_about:
     st.write("**"+t["features"]+":** "+", ".join(FEATURES))
     st.warning(t["notice"])
 
-@st.cache_resource(show_spinner=False)
-def evaluate_models():
-    dataset = fetch_ucirepo(id=451)
-    X = dataset.data.features.copy()
-    y = pd.to_numeric(dataset.data.targets.iloc[:,0], errors="raise").astype(int)
-    X = X.apply(pd.to_numeric, errors="coerce")[FEATURES]
-    X_train, X_test, y_train, y_test = train_test_split(
-        X,y,test_size=.25,random_state=SEED,stratify=y
-    )
-    models = {
-        "Logistic Regression": Pipeline([("imputer",SimpleImputer(strategy="median")),("scaler",StandardScaler()),("model",LogisticRegression(max_iter=2000,class_weight="balanced",random_state=SEED))]),
-        "Random Forest": Pipeline([("imputer",SimpleImputer(strategy="median")),("model",RandomForestClassifier(n_estimators=250,min_samples_leaf=2,class_weight="balanced",random_state=SEED))]),
-        "SVM": Pipeline([("imputer",SimpleImputer(strategy="median")),("scaler",StandardScaler()),("model",SVC(C=1.0,kernel="rbf",probability=True,class_weight="balanced",random_state=SEED))]),
-        "KNN": Pipeline([("imputer",SimpleImputer(strategy="median")),("scaler",StandardScaler()),("model",KNeighborsClassifier(n_neighbors=5,weights="distance"))]),
-        "Decision Tree": Pipeline([("imputer",SimpleImputer(strategy="median")),("model",DecisionTreeClassifier(max_depth=3,min_samples_leaf=3,class_weight="balanced",random_state=SEED))]),
-        "Gradient Boosting": Pipeline([("imputer",SimpleImputer(strategy="median")),("model",GradientBoostingClassifier(n_estimators=80,learning_rate=.04,max_depth=1,min_samples_leaf=3,random_state=SEED))])
-    }
-    cv=StratifiedKFold(n_splits=5,shuffle=True,random_state=SEED)
-    rows=[]
-    for name,est in models.items():
-        scores=cross_validate(est,X_train,y_train,cv=cv,scoring={"accuracy":"accuracy","f1":"f1","auc":"roc_auc"})
-        rows.append({"Model":name,"CV Accuracy":scores["test_accuracy"].mean(),"CV F1":scores["test_f1"].mean(),"CV ROC-AUC":scores["test_auc"].mean()})
-    best=max(rows,key=lambda r:r["CV ROC-AUC"])["Model"]
-    model=models[best].fit(X_train,y_train)
-    pred=model.predict(X_test)
-    positive_class=2
-    proba=model.predict_proba(X_test)[:,list(model.classes_).index(positive_class)]
-    metrics={
-        "Accuracy":accuracy_score(y_test,pred),
-        "Precision":precision_score(y_test,pred,pos_label=positive_class,zero_division=0),
-        "Recall":recall_score(y_test,pred,pos_label=positive_class,zero_division=0),
-        "F1":f1_score(y_test,pred,pos_label=positive_class,zero_division=0),
-        "ROC-AUC":roc_auc_score((y_test==positive_class).astype(int),proba)
-    }
-    return {"model":model,"name":best,"metrics":metrics,"comparison":pd.DataFrame(rows).sort_values("CV ROC-AUC",ascending=False).reset_index(drop=True)}
