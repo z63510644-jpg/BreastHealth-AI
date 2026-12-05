@@ -213,6 +213,7 @@ def render_result(result):
         col.metric(t[label],f'{data["metrics"][key]:.3f}')
     st.caption(str(data["test_size"]) + " " + ("test rows" if lang == "en" else "سجل اختبار"))
     with st.expander(t["confusion_matrix"], expanded=True):
+        st.markdown("### " + t["confusion_matrix"])
         cm_values = data["confusion_matrix"]
         max_value = max(max(row) for row in cm_values) or 1
         headers = [t["predicted_1"], t["predicted_2"]]
