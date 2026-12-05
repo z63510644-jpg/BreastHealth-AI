@@ -66,7 +66,7 @@ TEXT = {
 }
 
 if "lang" not in st.session_state:
-    st.session_state.lang = "en"
+    st.session_state.lang = "ar"
 if "analysis" not in st.session_state:
     st.session_state.analysis = None
 
@@ -81,10 +81,9 @@ st.markdown("""
 .hero {padding:clamp(1.15rem,2.5vw,1.8rem);border-radius:22px;background:linear-gradient(120deg,#17392f 0%,#315e4c 65%,#527b64 100%);color:#fff;margin:.35rem 0 1.45rem;box-shadow:0 12px 30px rgba(24,60,50,.12);}
 .hero h1 {margin:0 0 .4rem;font-size:clamp(1.65rem,3.8vw,2.5rem);letter-spacing:-.035em;line-height:1.15;}
 .hero p {margin:0;color:#e1eee5;opacity:.96;line-height:1.55;}
-.compact-header {min-width:0;padding:.15rem 0 .45rem;}
-.compact-brand {font-size:clamp(1.18rem,2.4vw,1.65rem);font-weight:800;letter-spacing:-.035em;line-height:1.2;color:var(--forest);}
-.compact-kicker {font-size:.67rem;font-weight:800;letter-spacing:.09em;color:#638674;margin-top:.28rem;line-height:1.35;}
-.compact-subtitle {font-size:.82rem;color:#64786d;line-height:1.45;margin-top:.18rem;overflow-wrap:anywhere;}
+.compact-header {display:flex;align-items:center;gap:.65rem;min-width:0;padding:.12rem 0 .2rem;}
+.compact-icon {display:inline-flex;align-items:center;justify-content:center;flex:0 0 2.45rem;width:2.45rem;height:2.45rem;border-radius:.85rem;background:#e5f0e8;font-size:1.35rem;line-height:1;}
+.compact-brand {font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:800;letter-spacing:-.035em;line-height:1.2;color:var(--forest);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 div.st-key-language-switch button {white-space:normal;line-height:1.25;min-height:2.55rem;}
 
 .eyebrow {color:#638674;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:.2rem 0 .55rem;}
@@ -113,11 +112,13 @@ hr {border-color:var(--line);}
  .stHorizontalBlock>[data-testid="column"]{flex:1 1 100%!important;min-width:100%!important;}
  [data-testid="stMetric"]{min-height:unset;padding:11px 12px;}
  .stButton>button,[data-testid="stFormSubmitButton"] button{width:100%;min-height:2.8rem;}
- .compact-header{text-align:inherit;padding:.1rem 0 .25rem;}
- .compact-brand{font-size:1.25rem;}
- .compact-kicker{font-size:.64rem;}
- .compact-subtitle{font-size:.78rem;}
- div.st-key-language-switch button{width:100%;min-width:0;min-height:2.65rem;font-size:.84rem;}
+ .stHorizontalBlock:has(.compact-header){flex-wrap:nowrap!important;align-items:center!important;gap:.45rem!important;}
+ .stHorizontalBlock:has(.compact-header)>[data-testid="column"]:first-child{flex:1 1 auto!important;min-width:0!important;}
+ .stHorizontalBlock:has(.compact-header)>[data-testid="column"]:last-child{flex:0 0 auto!important;min-width:0!important;width:auto!important;}
+ .compact-header{padding:.1rem 0 .2rem;gap:.5rem;}
+ .compact-icon{flex-basis:2.2rem;width:2.2rem;height:2.2rem;font-size:1.2rem;}
+ .compact-brand{font-size:1.12rem;}
+ div.st-key-language-switch button{width:auto;min-width:0;min-height:2.55rem;font-size:.8rem;padding:.3rem .65rem;}
 }
 </style>
 <div class="rtl-marker"></div>
@@ -262,14 +263,13 @@ for key in FIELD_KEYS:
     if key not in st.session_state:
         st.session_state[key] = None
 
-# Compact header: keep the existing brand text and language switch, with no new sections.
+# Minimal compact header: brand identity and language switch only.
 brand_col, lang_col = st.columns([5, 1], vertical_alignment="center")
 with brand_col:
     st.markdown(
         "<div class='compact-header'>"
-        "<div class='compact-brand'>🧬 BreastHealth AI</div>"
-        "<div class='compact-kicker'>" + t["brand_kicker"] + "</div>"
-        "<div class='compact-subtitle'>" + t["subtitle"] + "</div>"
+        "<span class='compact-icon'>🧬</span>"
+        "<span class='compact-brand'>BreastHealth AI</span>"
         "</div>",
         unsafe_allow_html=True
     )
