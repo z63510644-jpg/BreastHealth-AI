@@ -60,6 +60,25 @@ def test_empty_form_shows_required_fields_message():
     find_button(at,"ابدأ التحليل").click().run()
     assert any("أدخل" in item.value for item in at.error)
 
+def test_demo_buttons_fill_all_fields_with_dataset_examples():
+    at=launch_app()
+    find_button(at,"تجربة: عينة مشابهة للضبط").click().run()
+    values={widget.key:widget.value for widget in at.number_input}
+    assert values["age"]==48.0
+    assert values["glucose"]==70.0
+    assert values["insulin"]==2.707
+    assert values["mcp"]==417.114
+    assert values["height"]==170.0 and values["weight"]==67.915
+
+    find_button(at,"تجربة: عينة مشابهة للحالات").click().run()
+    values={widget.key:widget.value for widget in at.number_input}
+    assert values["age"]==45.0
+    assert values["glucose"]==74.0
+    assert values["insulin"]==4.56
+    assert values["resistin"]==28.0323
+    assert values["mcp"]==382.955
+    assert values["height"]==170.0 and values["weight"]==59.7955292206
+
 def test_language_switch_changes_input_heading():
     at=launch_app()
     find_button(at,"English").click().run()
