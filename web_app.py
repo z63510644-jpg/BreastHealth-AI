@@ -81,6 +81,12 @@ st.markdown("""
 .hero {padding:clamp(1.15rem,2.5vw,1.8rem);border-radius:22px;background:linear-gradient(120deg,#17392f 0%,#315e4c 65%,#527b64 100%);color:#fff;margin:.35rem 0 1.45rem;box-shadow:0 12px 30px rgba(24,60,50,.12);}
 .hero h1 {margin:0 0 .4rem;font-size:clamp(1.65rem,3.8vw,2.5rem);letter-spacing:-.035em;line-height:1.15;}
 .hero p {margin:0;color:#e1eee5;opacity:.96;line-height:1.55;}
+.compact-header {min-width:0;padding:.15rem 0 .45rem;}
+.compact-brand {font-size:clamp(1.18rem,2.4vw,1.65rem);font-weight:800;letter-spacing:-.035em;line-height:1.2;color:var(--forest);}
+.compact-kicker {font-size:.67rem;font-weight:800;letter-spacing:.09em;color:#638674;margin-top:.28rem;line-height:1.35;}
+.compact-subtitle {font-size:.82rem;color:#64786d;line-height:1.45;margin-top:.18rem;overflow-wrap:anywhere;}
+div.st-key-language-switch button {white-space:normal;line-height:1.25;min-height:2.55rem;}
+
 .eyebrow {color:#638674;font-size:.75rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin:.2rem 0 .55rem;}
 .section-card {padding:clamp(1rem,2vw,1.45rem);border:1px solid var(--line);border-radius:20px;background:#fff;margin:.8rem 0 1.15rem;box-shadow:0 8px 24px rgba(25,61,47,.045);}
 .result-card {padding:clamp(1rem,2.2vw,1.5rem);border:1px solid #d7e7dc;border-radius:22px;background:linear-gradient(135deg,#f2f8f3,#fff);margin:1rem 0 1.2rem;}
@@ -107,7 +113,11 @@ hr {border-color:var(--line);}
  .stHorizontalBlock>[data-testid="column"]{flex:1 1 100%!important;min-width:100%!important;}
  [data-testid="stMetric"]{min-height:unset;padding:11px 12px;}
  .stButton>button,[data-testid="stFormSubmitButton"] button{width:100%;min-height:2.8rem;}
- div.st-key-language-switch button{width:auto;min-width:8.5rem;}
+ .compact-header{text-align:inherit;padding:.1rem 0 .25rem;}
+ .compact-brand{font-size:1.25rem;}
+ .compact-kicker{font-size:.64rem;}
+ .compact-subtitle{font-size:.78rem;}
+ div.st-key-language-switch button{width:100%;min-width:0;min-height:2.65rem;font-size:.84rem;}
 }
 </style>
 <div class="rtl-marker"></div>
@@ -252,16 +262,21 @@ for key in FIELD_KEYS:
     if key not in st.session_state:
         st.session_state[key] = None
 
-# Header: a dedicated language pill above a full-width brand banner.
-lang_col, spacer_col = st.columns([1, 5])
+# Compact header: keep the existing brand text and language switch, with no new sections.
+brand_col, lang_col = st.columns([5, 1], vertical_alignment="center")
+with brand_col:
+    st.markdown(
+        "<div class='compact-header'>"
+        "<div class='compact-brand'>🧬 BreastHealth AI</div>"
+        "<div class='compact-kicker'>" + t["brand_kicker"] + "</div>"
+        "<div class='compact-subtitle'>" + t["subtitle"] + "</div>"
+        "</div>",
+        unsafe_allow_html=True
+    )
 with lang_col:
     if st.button("🌐  " + t["language"], key="language-switch", use_container_width=True):
         st.session_state.lang = "ar" if lang == "en" else "en"
         st.rerun()
-st.markdown(
-    "<div class='hero'><div class='eyebrow' style='color:#c4dfce'>" + t["brand_kicker"] + "</div><h1>🧬 BreastHealth AI</h1><p>" + t["subtitle"] + "</p></div>",
-    unsafe_allow_html=True
-)
 
 if st.session_state.screen == "input":
     st.markdown("<div class='eyebrow'>" + t["input_step"] + "</div>", unsafe_allow_html=True)
