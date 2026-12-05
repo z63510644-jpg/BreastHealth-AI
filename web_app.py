@@ -22,7 +22,7 @@ TEXT = {
  "en": {
   "subtitle":"Educational machine-learning research • UCI Coimbra dataset",
   "input":"Patient measurements","results":"Analysis results","about":"About the project",
-  "heading":"Explore the model with sample measurements","intro":"Enter the dataset features below. Height and weight are used to calculate BMI.",
+  "heading":"Start Analysis","intro":"Provide measurements to compare models.",
   "age":"Age (years)","height":"Height (cm)","weight":"Weight (kg)","glucose":"Glucose","insulin":"Insulin","homa":"HOMA","leptin":"Leptin","adiponectin":"Adiponectin","resistin":"Resistin","mcp":"MCP.1",
   "run":"Run analysis","clear":"Clear all fields","need":"Please complete every field using a valid positive number.",
   "loading":"Preparing the dataset and evaluating the models… the first run may take a little longer.",
@@ -33,8 +33,8 @@ TEXT = {
   "notice":"Educational project only — not a medical device. The small Coimbra dataset does not validate screening, diagnosis, or an individual's disease risk. Never use this result to make healthcare decisions.",
   "about_text":"This project compares six classical machine-learning pipelines on the UCI Breast Cancer Coimbra dataset (116 records). Model selection uses stratified cross-validation on the training split; the held-out test split is reserved for final evaluation.",
   "dataset":"Dataset","features":"Input features","sample_note":"Sample values are illustrative interface examples, not real patient records or recommended clinical ranges.",
-  "complete":"Analysis complete.","result_heading":"Analysis overview","sample_title":"Try an example dataset",
-  "sample_caption":"Choose one of three different illustrative profiles. Selecting one fills the fields below; you can still edit every value.",
+  "complete":"Analysis complete.","result_heading":"Analysis overview","sample_title":"Sample Data",
+  "sample_caption":"Choose a sample profile to fill the fields.",
   "sample_placeholder":"Choose a sample profile…","sample_names":["Sample profile 01","Sample profile 02","Sample profile 03"],
   "core":"Personal measurements","lab":"Laboratory measurements","input_step":"01 / INPUT WORKSPACE","results_step":"02 / ANALYSIS DASHBOARD",
   "back":"Back to input","performance":"MODEL PERFORMANCE","empty_results":"Run an analysis from the input screen to see the results here.",
@@ -44,7 +44,7 @@ TEXT = {
  "ar": {
   "subtitle":"مشروع تعليمي للتعلم الآلي • مجموعة بيانات UCI Coimbra",
   "input":"إدخال البيانات","results":"نتائج التحليل","about":"عن المشروع",
-  "heading":"استكشف النموذج باستخدام بيانات تجريبية","intro":"أدخل الخصائص المطلوبة. سيتم حساب مؤشر كتلة الجسم تلقائيًا من الطول والوزن.",
+  "heading":"ابدأ التحليل","intro":"أدخل البيانات المطلوبة لمقارنة النماذج.",
   "age":"العمر (بالسنوات)","height":"الطول (سم)","weight":"الوزن (كجم)","glucose":"الجلوكوز","insulin":"الإنسولين","homa":"مؤشر HOMA","leptin":"اللبتين","adiponectin":"أديبونيكتين","resistin":"ريزيستين","mcp":"MCP.1",
   "run":"ابدأ التحليل","clear":"مسح جميع الحقول","need":"من فضلك أدخل قيمة رقمية موجبة في كل الحقول.",
   "loading":"جارٍ تجهيز البيانات وتقييم النماذج… قد يستغرق التشغيل الأول وقتًا أطول.",
@@ -55,8 +55,8 @@ TEXT = {
   "notice":"هذا مشروع تعليمي فقط وليس جهازًا طبيًا. مجموعة Coimbra صغيرة ولا تثبت صلاحية الفحص أو التشخيص أو تقدير خطر المرض لشخص بعينه. لا تستخدم النتيجة لاتخاذ قرارات صحية.",
   "about_text":"يقارن المشروع ستة نماذج تقليدية للتعلم الآلي باستخدام مجموعة بيانات UCI Breast Cancer Coimbra التي تضم 116 سجلًا. يتم اختيار النموذج بالتحقق المتقاطع الطبقي على بيانات التدريب، ثم تُستخدم بيانات الاختبار المنفصلة للتقييم النهائي فقط.",
   "dataset":"مجموعة البيانات","features":"الخصائص المدخلة","sample_note":"القيم التجريبية أمثلة لتجربة الواجهة فقط، وليست سجلات مرضى حقيقية أو نطاقات طبية موصى بها.",
-  "complete":"اكتمل التحليل.","result_heading":"ملخص التحليل","sample_title":"جرّب مجموعة بيانات تجريبية",
-  "sample_caption":"اختر واحدة من ثلاث مجموعات توضيحية مختلفة. سيتم ملء الحقول تلقائيًا ويمكنك تعديل أي قيمة بعدها.",
+  "complete":"اكتمل التحليل.","result_heading":"ملخص التحليل","sample_title":"البيانات التجريبية",
+  "sample_caption":"اختر مجموعة لتعبئة الحقول تلقائيًا.",
   "sample_placeholder":"اختر مجموعة تجريبية…","sample_names":["المجموعة التجريبية ١","المجموعة التجريبية ٢","المجموعة التجريبية ٣"],
   "core":"القياسات الأساسية","lab":"القياسات المعملية","input_step":"٠١ / إدخال البيانات","results_step":"٠٢ / لوحة التحليل",
   "back":"العودة إلى الإدخال","performance":"أداء النماذج","empty_results":"ابدأ التحليل من شاشة إدخال البيانات لعرض النتائج هنا.",
@@ -99,7 +99,10 @@ div.st-key-language-switch button {white-space:normal;line-height:1.25;min-heigh
 [data-testid="stFormSubmitButton"] button[kind="primary"],.stButton>button[kind="primary"] {background:linear-gradient(110deg,#214b3d,#397456);color:white;border:0;}
 div.st-key-language-switch button {border-radius:999px;min-height:2.45rem;padding:.35rem 1.05rem;background:#fff;color:#244f42;border:1px solid #d6e5da;box-shadow:0 3px 12px rgba(24,60,50,.06);font-size:.9rem;}
 [data-testid="stSelectbox"]>div,[data-testid="stNumberInput"]>div {border-radius:12px;}
-[data-testid="stNumberInput"] input {min-height:2.5rem;}
+[data-testid="stSelectbox"] [role="combobox"] {min-height:2.8rem;border-radius:13px;}
+[data-testid="stNumberInput"] input {min-height:2.65rem;}
+[data-testid="stWidgetLabel"] p {font-weight:650;color:#29483c;}
+[data-testid="stForm"] [data-testid="stMarkdown"] strong {color:#214b3d;font-size:1.02rem;}
 div[data-testid="stDataFrame"] {border-radius:15px;overflow:hidden;}
 hr {border-color:var(--line);}
 @media (min-width:761px) and (max-width:1050px) {.block-container{padding-left:1.1rem;padding-right:1.1rem;}[data-testid="stMetric"]{padding:12px;min-height:100px;}}
@@ -280,8 +283,7 @@ with lang_col:
 
 if st.session_state.screen == "input":
     st.markdown("<div class='eyebrow'>" + t["input_step"] + "</div>", unsafe_allow_html=True)
-    st.subheader(t["heading"])
-    st.write(t["intro"])
+    st.markdown("<div class='hero'><h1>" + t["heading"] + "</h1><p>" + t["intro"] + "</p></div>", unsafe_allow_html=True)
     st.markdown("<div class='section-card'>", unsafe_allow_html=True)
     st.markdown("**" + t["sample_title"] + "**")
     st.caption(t["sample_caption"])
@@ -299,19 +301,21 @@ if st.session_state.screen == "input":
 
     with st.form("patient_features", clear_on_submit=False):
         st.markdown("**" + t["core"] + "**")
-        a, b, c = st.columns(3)
-        age = a.number_input(t["age"], min_value=1.0, max_value=110.0, value=None, step=1.0, key="age", placeholder="—")
-        height = b.number_input(t["height"], min_value=80.0, max_value=230.0, value=None, step=1.0, key="height", placeholder="—")
-        weight = c.number_input(t["weight"], min_value=10.0, max_value=300.0, value=None, step=1.0, key="weight", placeholder="—")
+        age_col, height_col = st.columns(2)
+        age = age_col.number_input(t["age"], min_value=1.0, max_value=110.0, value=None, step=1.0, key="age", placeholder="—")
+        height = height_col.number_input(t["height"], min_value=80.0, max_value=230.0, value=None, step=1.0, key="height", placeholder="—")
+        weight = st.number_input(t["weight"], min_value=10.0, max_value=300.0, value=None, step=1.0, key="weight", placeholder="—")
+        st.markdown("<div style='height:.35rem'></div>", unsafe_allow_html=True)
         st.markdown("**" + t["lab"] + "**")
-        d, e, f = st.columns(3)
-        glucose = d.number_input(t["glucose"], min_value=0.01, value=None, key="glucose", placeholder="—")
-        insulin = e.number_input(t["insulin"], min_value=0.01, value=None, key="insulin", placeholder="—")
-        homa = f.number_input(t["homa"], min_value=0.01, value=None, key="homa", placeholder="—")
-        g, h, i = st.columns(3)
-        leptin = g.number_input(t["leptin"], min_value=0.01, value=None, key="leptin", placeholder="—")
-        adiponectin = h.number_input(t["adiponectin"], min_value=0.01, value=None, key="adiponectin", placeholder="—")
-        resistin = i.number_input(t["resistin"], min_value=0.01, value=None, key="resistin", placeholder="—")
+        lab_a, lab_b = st.columns(2)
+        glucose = lab_a.number_input(t["glucose"], min_value=0.01, value=None, key="glucose", placeholder="—")
+        insulin = lab_b.number_input(t["insulin"], min_value=0.01, value=None, key="insulin", placeholder="—")
+        lab_c, lab_d = st.columns(2)
+        homa = lab_c.number_input(t["homa"], min_value=0.01, value=None, key="homa", placeholder="—")
+        leptin = lab_d.number_input(t["leptin"], min_value=0.01, value=None, key="leptin", placeholder="—")
+        lab_e, lab_f = st.columns(2)
+        adiponectin = lab_e.number_input(t["adiponectin"], min_value=0.01, value=None, key="adiponectin", placeholder="—")
+        resistin = lab_f.number_input(t["resistin"], min_value=0.01, value=None, key="resistin", placeholder="—")
         mcp = st.number_input(t["mcp"], min_value=0.01, value=None, key="mcp", placeholder="—")
         submitted = st.form_submit_button(t["run"], type="primary", use_container_width=True)
 
