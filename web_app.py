@@ -123,7 +123,7 @@ hr{border-color:var(--hairline);}
 [data-testid="stRadio"] label p{font-size:14px;margin:0;}
 [data-testid="stRadio"] input{display:none;}
 .result-hero{display:flex;align-items:center;gap:28px;padding:28px;border:1px solid var(--hairline);border-radius:24px;background:#fff;box-shadow:var(--card-shadow);margin:.4rem 0 1.1rem;animation:fade-rise .28s ease-out both;}
-.ring{width:154px;height:154px;flex:0 0 154px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) calc(var(--score)*1%),#E9E9ED 0);position:relative;}
+.ring{width:154px;height:154px;flex:0 0 154px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--blue) var(--score),#E9E9ED 0);position:relative;}
 .ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff;}
 .ring-center{position:relative;z-index:1;text-align:center;}
 .ring-value{font-size:35px;font-weight:600;letter-spacing:-.04em;line-height:1.1;color:var(--ink);}
@@ -276,21 +276,32 @@ with title_col:
         unsafe_allow_html=True
     )
 st.markdown("<div class='segmented-wrap'>", unsafe_allow_html=True)
+if "dashboard_nav_version" not in st.session_state:
+    st.session_state.dashboard_nav_version = 0
+
+def sync_dashboard_tab():
+    active_key = st.session_state.dashboard_widget_key
+    st.session_state.screen = st.session_state[active_key]
+    st.session_state.dashboard_nav_version += 1
+
 tab_options = ["input", "results"]
-dashboard_tab = st.radio(
+dashboard_widget_key = "breasthealth-dashboard-segmented-" + str(st.session_state.dashboard_nav_version)
+st.session_state.dashboard_widget_key = dashboard_widget_key
+st.radio(
     "Dashboard tabs",
     options=tab_options,
     index=0 if st.session_state.screen == "input" else 1,
     format_func=lambda value: t["input"] if value == "input" else t["results"],
     horizontal=True,
     label_visibility="collapsed",
-    key="breasthealth-dashboard-segmented-control"
+    key=dashboard_widget_key,
+    on_change=sync_dashboard_tab
 )
 st.markdown("</div>", unsafe_allow_html=True)
-st.session_state.screen = dashboard_tab
 
 if st.session_state.screen == "input":
-    with st.container(border=True):
+    input_left, input_right = st.columns(2)
+    with input_left.container(border=True):
         st.markdown("## " + ("Basics" if lang == "en" else "البيانات الأساسية"))
         st.caption(t["intro"])
         st.markdown("**" + t["sample_title"] + "**")
@@ -311,7 +322,7 @@ if st.session_state.screen == "input":
         with bmi_col:
             st.markdown("<div class='bmi-live'><div class='muted-note'>" + t["bmi"] + "</div><strong>" + (f"{bmi_live:.1f}" if bmi_live is not None else "—") + "</strong></div>", unsafe_allow_html=True)
 
-    with st.container(border=True):
+    with input_right.container(border=True):
         st.markdown("## " + ("Blood markers" if lang == "en" else "مؤشرات الدم"))
         st.caption(t["bounds_note"])
         lab_a, lab_b = st.columns(2)
@@ -364,6 +375,7 @@ if st.session_state.screen == "input":
                     "class2_probability": class2_probability, "bmi": bmi
                 }
                 st.session_state.screen = "results"
+                st.session_state.dashboard_nav_version += 1
                 st.rerun()
 
     st.info(t["notice"], icon="ℹ️")
@@ -371,6 +383,7 @@ if st.session_state.screen == "input":
 else:
     if st.button("← " + t["back"], key="back-to-input"):
         st.session_state.screen = "input"
+        st.session_state.dashboard_nav_version += 1
         st.rerun()
     result = st.session_state.analysis
     if result is None:
