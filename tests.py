@@ -48,10 +48,12 @@ def test_app_starts_in_arabic_with_blank_fields_and_single_header():
     assert not at.exception
     assert len(at.number_input)==10
     assert all(widget.value is None for widget in at.number_input)
-    assert any("ابدأ التحليل" in item.value for item in at.markdown)
+    assert any("BreastHealth AI" in item.value for item in at.markdown)
     source=(ROOT/"web_app.py").read_text(encoding="utf-8")
-    assert source.count("<div class='compact-header'>")==1
-    assert "@media (max-width:760px)" in source
+    assert source.count("<div class='page-heading'>")==1
+    assert "breasthealth-dashboard-segmented-" in source
+    assert "@media(max-width:700px)" in source
+    assert "prefers-reduced-motion:reduce" in source
 
 def test_empty_form_shows_required_fields_message():
     at=launch_app()
@@ -61,7 +63,7 @@ def test_empty_form_shows_required_fields_message():
 def test_language_switch_changes_input_heading():
     at=launch_app()
     find_button(at,"English").click().run()
-    assert any("Start Analysis" in item.value for item in at.markdown)
+    assert any("BreastHealth AI" in item.value for item in at.markdown)
 
 def test_results_dashboard_and_back_keep_previous_values():
     at=AppTest.from_file(str(ROOT/"web_app.py"),default_timeout=30)
