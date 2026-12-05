@@ -43,11 +43,12 @@ def test_saved_model_and_normal_sample_inference():
     assert int(bundle["model"].predict(sample)[0]) in {1,2}
     assert abs(float(probabilities.sum())-1.0)<1e-8
 
-def test_app_starts_in_arabic_with_blank_fields_and_single_header():
+def test_app_starts_in_english_with_blank_fields_and_single_header():
     at=launch_app()
     assert not at.exception
     assert len(at.number_input)==10
     assert all(widget.value is None for widget in at.number_input)
+    assert at.session_state["lang"] == "en"
     assert any("Breast" in item.value or "صحة" in item.value for item in at.markdown)
     source=(ROOT/"web_app.py").read_text(encoding="utf-8")
     assert "editorial-title" in source
@@ -58,8 +59,9 @@ def test_app_starts_in_arabic_with_blank_fields_and_single_header():
 
 def test_empty_form_shows_required_fields_message():
     at=launch_app()
-    find_button(at,"ابدأ التحليل").click().run()
-    assert any("أدخل" in item.value for item in at.error)
+    run_button=find_button(at,"Run analysis")
+    assert run_button.disabled
+    assert at.session_state["screen"]=="input"
 
 def test_demo_buttons_fill_all_fields_with_dataset_examples():
     at=launch_app()
@@ -82,7 +84,7 @@ def test_demo_buttons_fill_all_fields_with_dataset_examples():
 
 def test_language_switch_changes_input_heading():
     at=launch_app()
-    find_button(at,"عربي  |  EN").click().run()
+    find_button(at,"EN  |  عربي").click().run()
     assert any("Breast" in item.value or "صحة" in item.value for item in at.markdown)
 
 def test_results_dashboard_and_back_keep_previous_values():
@@ -103,8 +105,19 @@ def test_results_dashboard_and_back_keep_previous_values():
     at.run()
     assert not at.exception
     assert any("Confusion matrix" in item.value or "مصفوفة الالتباس" in item.value for item in at.markdown)
-    find_button(at,"العودة إلى الإدخال").click().run()
+    find_button(at,"← Back to input").click().run()
     assert at.session_state["screen"]=="input"
     for widget in at.number_input:
         if widget.key in previous:
             assert widget.value==previous[widget.key]
+
+
+def test_out_of_range_input_is_rejected_without_navigation():
+    at=launch_app()
+    find_button(at,"Sample: healthy-like").click().run()
+    next(widget for widget in at.number_input if widget.key=="glucose").set_value(5000.0).run()
+    at.run()
+    run_button=find_button(at,"Run analysis")
+    assert at.session_state["screen"]=="input"
+    assert run_button.disabled
+    assert any("outside" in item.value.lower() for item in at.error)
