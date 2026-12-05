@@ -1,5 +1,5 @@
-"""Lightweight checks for the feature schema and model factory."""
-from app import FEATURES, build_models
+"""Lightweight checks for the educational app's feature schema and model factory."""
+from app import FEATURES, make_models
 
 def test_expected_feature_schema():
     assert FEATURES == [
@@ -8,7 +8,7 @@ def test_expected_feature_schema():
     ]
 
 def test_six_estimators_are_available():
-    models = build_models()
+    models = make_models()
     assert len(models) == 6
     assert "Logistic Regression" in models
     assert "Gradient Boosting" in models
