@@ -119,18 +119,6 @@ if lang == "ar":
     </style>
     """, unsafe_allow_html=True)
 
-top1, top2 = st.columns([5, 1])
-with top1:
-    st.markdown(
-        "<div class='hero'><h1>🧬 BreastHealth AI</h1><p>" + t["subtitle"] + "</p></div>",
-        unsafe_allow_html=True
-    )
-with top2:
-    if st.button("العربية" if lang == "en" else "English", use_container_width=True):
-        st.session_state.lang = "ar" if lang == "en" else "en"
-        st.rerun()
-
-
 @st.cache_resource(show_spinner=False)
 def evaluate_models():
     dataset = fetch_ucirepo(id=451)
