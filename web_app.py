@@ -79,23 +79,30 @@ t = TEXT[lang]
 
 st.markdown("""
 <style>
-.block-container {max-width:1180px; padding:1.6rem clamp(.8rem,3vw,2rem) 3rem;}
-.hero {padding:1.35rem 1.5rem; border-radius:20px; background:linear-gradient(120deg,#203d36,#527564); color:#fff; margin-bottom:1rem;}
-.hero h1 {margin:0 0 .35rem 0; font-size:clamp(1.65rem,4vw,2.35rem);}
-.hero p {margin:0; opacity:.9;}
-.section-card {padding:1rem 1.1rem; border:1px solid rgba(115,145,128,.24); border-radius:18px; background:rgba(115,145,128,.07); margin:.5rem 0 1rem;}
-.result-card {padding:1.2rem; border:1px solid rgba(75,125,99,.28); border-radius:20px; background:linear-gradient(135deg,rgba(83,132,105,.13),rgba(83,132,105,.04)); margin:.75rem 0 1rem;}
-.probability-value {font-size:clamp(2rem,6vw,3.1rem); line-height:1.15; font-weight:800; color:#397a58; margin:.15rem 0 .45rem;}
-.muted-note {font-size:.88rem; opacity:.78; line-height:1.6;}
-[data-testid="stMetric"] {height:100%; padding:14px 16px; border-radius:15px; border:1px solid rgba(115,145,128,.2); background:rgba(115,145,128,.09);}
-[data-testid="stForm"] {border:1px solid rgba(115,145,128,.2); border-radius:18px; padding:1rem;}
-.stButton>button, [data-testid="stFormSubmitButton"] button {border-radius:12px; min-height:2.8rem; font-weight:650;}
-div[data-testid="stDataFrame"] {border-radius:14px; overflow:hidden;}
-@media (max-width: 640px) {
-  .block-container {padding-top:1rem; padding-left:.75rem; padding-right:.75rem;}
-  .hero {padding:1.05rem; border-radius:16px;}
-  .section-card, .result-card {padding:.9rem; border-radius:15px;}
-  [data-testid="stMetric"] {padding:10px;}
+:root { --forest:#183c32; --forest2:#244f42; --mint:#b8d9c5; --cream:#f5f8f5; --ink:#20352e; }
+.stApp { background:linear-gradient(180deg,#f7faf7 0%,#eef4ef 100%); color:var(--ink); }
+.block-container {max-width:1220px; padding:1.4rem clamp(.8rem,3vw,2rem) 3rem;}
+.hero {padding:1.35rem 1.6rem; border-radius:22px; background:linear-gradient(120deg,#17392f 0%,#315e4c 65%,#527b64 100%); color:#fff; margin-bottom:1.2rem; box-shadow:0 12px 30px rgba(24,60,50,.13);}
+.hero h1 {margin:0 0 .35rem 0; font-size:clamp(1.7rem,4vw,2.45rem); letter-spacing:-.035em;}
+.hero p {margin:0; color:#e1eee5; opacity:.95;}
+.eyebrow {color:#638674; font-size:.76rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase;}
+.section-card {padding:1.2rem 1.3rem; border:1px solid #dce8df; border-radius:20px; background:#fff; margin:.65rem 0 1rem; box-shadow:0 8px 24px rgba(25,61,47,.045);}
+.result-card {padding:1.35rem; border:1px solid #d7e7dc; border-radius:22px; background:linear-gradient(135deg,#f2f8f3,#fff); margin:.9rem 0 1rem;}
+.probability-value {font-size:clamp(2rem,6vw,3.1rem); line-height:1.15; font-weight:800; color:#347451; margin:.15rem 0 .45rem;}
+.muted-note {font-size:.88rem; color:#64786d; line-height:1.65;}
+[data-testid="stMetric"] {height:100%; padding:15px 16px; border-radius:16px; border:1px solid #dce8df; background:#fff; box-shadow:0 5px 16px rgba(25,61,47,.035);}
+[data-testid="stForm"] {border:1px solid #dce8df; border-radius:20px; padding:1.15rem; background:#fff; box-shadow:0 8px 24px rgba(25,61,47,.04);}
+.stButton>button, [data-testid="stFormSubmitButton"] button {border-radius:13px; min-height:2.9rem; font-weight:700; transition:all .18s ease; border:1px solid #d6e5da;}
+.stButton>button:hover, [data-testid="stFormSubmitButton"] button:hover {transform:translateY(-1px); box-shadow:0 7px 16px rgba(24,60,50,.12);}
+[data-testid="stFormSubmitButton"] button[kind="primary"], .stButton>button[kind="primary"] {background:linear-gradient(110deg,#214b3d,#397456); color:white; border:0;}
+div[data-testid="stDataFrame"] {border-radius:15px; overflow:hidden;}
+[data-testid="stSelectbox"] > div, [data-testid="stNumberInput"] > div {border-radius:12px;}
+hr {border-color:#dce8df;}
+@media (max-width:640px) {
+ .block-container {padding-top:.8rem; padding-left:.7rem; padding-right:.7rem;}
+ .hero {padding:1.05rem; border-radius:17px;}
+ .section-card,.result-card {padding:.9rem; border-radius:16px;}
+ [data-testid="stMetric"] {padding:10px;}
 }
 </style>
 <div class="rtl-marker"></div>
@@ -225,66 +232,136 @@ def render_result(result):
         col.metric(t[label], f'{result["data"]["metrics"][key]:.3f}')
 
 
-tab_input, tab_results, tab_about = st.tabs([t["input"], t["results"], t["about"]])
 
-with tab_input:
+# Two-screen flow: the app opens on a clean input screen and moves to results after Run.
+if "screen" not in st.session_state:
+    st.session_state.screen = "input"
+
+SAMPLES = {
+    "Sample 01": {"age": 42.0, "height": 162.0, "weight": 61.0, "glucose": 86.0, "insulin": 6.4, "homa": 1.36, "leptin": 8.2, "adiponectin": 18.1, "resistin": 6.7, "mcp": 310.0},
+    "Sample 02": {"age": 56.0, "height": 168.0, "weight": 76.0, "glucose": 104.0, "insulin": 12.8, "homa": 3.29, "leptin": 21.5, "adiponectin": 9.4, "resistin": 12.6, "mcp": 520.0},
+    "Sample 03": {"age": 64.0, "height": 157.0, "weight": 70.0, "glucose": 119.0, "insulin": 18.2, "homa": 5.34, "leptin": 31.0, "adiponectin": 5.8, "resistin": 19.3, "mcp": 690.0},
+}
+FIELD_KEYS = list(next(iter(SAMPLES.values())).keys())
+
+def apply_sample():
+    selected = st.session_state.get("sample_choice")
+    if selected in SAMPLES:
+        for key, value in SAMPLES[selected].items():
+            st.session_state[key] = value
+
+def reset_inputs():
+    for key in FIELD_KEYS:
+        st.session_state[key] = None
+    st.session_state.sample_choice = None
+
+for key in FIELD_KEYS:
+    if key not in st.session_state:
+        st.session_state[key] = None
+
+# Header and language control remain available on both screens.
+top1, top2 = st.columns([5, 1])
+with top1:
+    st.markdown(
+        "<div class='hero'><div class='eyebrow' style='color:#c4dfce'>BREAST HEALTH • AI RESEARCH</div><h1>🧬 BreastHealth AI</h1><p>" + t["subtitle"] + "</p></div>",
+        unsafe_allow_html=True
+    )
+with top2:
+    if st.button("العربية" if lang == "en" else "English", use_container_width=True):
+        st.session_state.lang = "ar" if lang == "en" else "en"
+        st.rerun()
+
+if st.session_state.screen == "input":
+    st.markdown("<div class='eyebrow'>01 / INPUT WORKSPACE</div>", unsafe_allow_html=True)
     st.subheader(t["heading"])
     st.write(t["intro"])
-    st.caption(t["sample_note"])
-    with st.form("patient_features"):
+    st.markdown("<div class='section-card'>", unsafe_allow_html=True)
+    st.markdown("**" + ("Choose an illustrative sample" if lang == "en" else "اختار مجموعة بيانات تجريبية") + "**")
+    st.caption("Examples are for interface testing only — not real patient records or clinical guidance." if lang == "en" else "الأمثلة لاختبار الواجهة فقط، وليست سجلات مرضى حقيقية أو إرشادات طبية.")
+    st.selectbox(
+        "Sample data" if lang == "en" else "البيانات التجريبية",
+        options=list(SAMPLES.keys()),
+        index=None,
+        placeholder="Select a sample set…" if lang == "en" else "اختار مجموعة بيانات…",
+        key="sample_choice",
+        on_change=apply_sample,
+        label_visibility="collapsed"
+    )
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    with st.form("patient_features", clear_on_submit=False):
+        st.markdown("**" + ("Core measurements" if lang == "en" else "القياسات الأساسية") + "**")
         a, b, c = st.columns(3)
-        age = a.number_input(t["age"], min_value=1.0, max_value=110.0, value=48.0)
-        height = b.number_input(t["height"], min_value=80.0, max_value=230.0, value=165.0)
-        weight = c.number_input(t["weight"], min_value=10.0, max_value=300.0, value=68.0)
+        age = a.number_input(t["age"], min_value=1.0, max_value=110.0, value=None, step=1.0, key="age", placeholder="—")
+        height = b.number_input(t["height"], min_value=80.0, max_value=230.0, value=None, step=1.0, key="height", placeholder="—")
+        weight = c.number_input(t["weight"], min_value=10.0, max_value=300.0, value=None, step=1.0, key="weight", placeholder="—")
+        st.markdown("**" + ("Laboratory measurements" if lang == "en" else "القياسات المعملية") + "**")
         d, e, f = st.columns(3)
-        glucose = d.number_input(t["glucose"], min_value=0.01, value=90.0)
-        insulin = e.number_input(t["insulin"], min_value=0.01, value=10.0)
-        homa = f.number_input(t["homa"], min_value=0.01, value=2.0)
+        glucose = d.number_input(t["glucose"], min_value=0.01, value=None, key="glucose", placeholder="—")
+        insulin = e.number_input(t["insulin"], min_value=0.01, value=None, key="insulin", placeholder="—")
+        homa = f.number_input(t["homa"], min_value=0.01, value=None, key="homa", placeholder="—")
         g, h, i = st.columns(3)
-        leptin = g.number_input(t["leptin"], min_value=0.01, value=15.0)
-        adiponectin = h.number_input(t["adiponectin"], min_value=0.01, value=10.0)
-        resistin = i.number_input(t["resistin"], min_value=0.01, value=8.0)
-        mcp = st.number_input(t["mcp"], min_value=0.01, value=400.0)
+        leptin = g.number_input(t["leptin"], min_value=0.01, value=None, key="leptin", placeholder="—")
+        adiponectin = h.number_input(t["adiponectin"], min_value=0.01, value=None, key="adiponectin", placeholder="—")
+        resistin = i.number_input(t["resistin"], min_value=0.01, value=None, key="resistin", placeholder="—")
+        mcp = st.number_input(t["mcp"], min_value=0.01, value=None, key="mcp", placeholder="—")
         submitted = st.form_submit_button(t["run"], type="primary", use_container_width=True)
 
-    if submitted:
-        with st.spinner(t["loading"]):
-            try:
-                data = evaluate_models()
-                bmi = weight / ((height / 100) ** 2)
-                row = pd.DataFrame(
-                    [[age, bmi, glucose, insulin, homa, leptin, adiponectin, resistin, mcp]],
-                    columns=FEATURES
-                )
-                model = data["model"]
-                pred = int(model.predict(row)[0])
-                probs = model.predict_proba(row)[0]
-                classes = list(model.classes_)
-                confidence = float(probs[classes.index(pred)] * 100)
-                class2_probability = float(probs[classes.index(2)] * 100)
-                st.session_state.analysis = {
-                    "data": data,
-                    "prediction": pred,
-                    "confidence": confidence,
-                    "class2_probability": class2_probability,
-                    "bmi": bmi
-                }
-                st.success(t["complete"])
-            except Exception as exc:
-                st.error(f"Could not prepare the dataset or models: {exc}")
+    reset_col, hint_col = st.columns([1, 3])
+    with reset_col:
+        st.button(t["clear"], on_click=reset_inputs, use_container_width=True)
+    with hint_col:
+        st.caption(t["sample_note"])
 
-    # Render the saved result directly below the form so no tab switch is needed.
-    if st.session_state.analysis is not None:
-        render_result(st.session_state.analysis)
+    if submitted:
+        values = [age, height, weight, glucose, insulin, homa, leptin, adiponectin, resistin, mcp]
+        if any(value is None for value in values):
+            st.error(t["need"])
+        else:
+            with st.spinner(t["loading"]):
+                try:
+                    data = evaluate_models()
+                    bmi = weight / ((height / 100) ** 2)
+                    row = pd.DataFrame(
+                        [[age, bmi, glucose, insulin, homa, leptin, adiponectin, resistin, mcp]],
+                        columns=FEATURES
+                    )
+                    model = data["model"]
+                    pred = int(model.predict(row)[0])
+                    probs = model.predict_proba(row)[0]
+                    classes = list(model.classes_)
+                    confidence = float(probs[classes.index(pred)] * 100)
+                    class2_probability = float(probs[classes.index(2)] * 100)
+                    st.session_state.analysis = {
+                        "data": data,
+                        "prediction": pred,
+                        "confidence": confidence,
+                        "class2_probability": class2_probability,
+                        "bmi": bmi
+                    }
+                    st.session_state.screen = "results"
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Could not prepare the dataset or models: {exc}")
 
     st.info(t["notice"])
 
-with tab_results:
+else:
+    back_col, title_col = st.columns([1, 4])
+    with back_col:
+        if st.button("← " + ("Back to input" if lang == "en" else "العودة للإدخال"), use_container_width=True):
+            st.session_state.screen = "input"
+            st.rerun()
+    with title_col:
+        st.markdown("<div class='eyebrow'>02 / ANALYSIS DASHBOARD</div>", unsafe_allow_html=True)
+        st.subheader(t["result_heading"])
+
     result = st.session_state.analysis
     if result is None:
-        st.info(t["loading"])
+        st.info("Run an analysis from the input screen first." if lang == "en" else "شغّل التحليل من شاشة الإدخال أولاً.")
     else:
         render_result(result)
+        st.markdown("<div class='eyebrow'>MODEL PERFORMANCE</div>", unsafe_allow_html=True)
         st.subheader(t["comparison"])
         st.dataframe(
             result["data"]["comparison"].style.format({
@@ -294,10 +371,3 @@ with tab_results:
             hide_index=True
         )
         st.warning(t["notice"])
-
-with tab_about:
-    st.subheader(t["about"])
-    st.write(t["about_text"])
-    st.write("**" + t["dataset"] + ":** UCI Breast Cancer Coimbra (dataset ID 451)")
-    st.write("**" + t["features"] + ":** " + ", ".join(FEATURES))
-    st.warning(t["notice"])
